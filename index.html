@@ -1,180 +1,187 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mila Lin Tabach</title>
-    <link rel="icon" type="image/png" href="logo.png">
-
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Custom Styles and Scripts -->
-    <link rel="stylesheet" href="style.css">
-    <script defer src="nav.js"></script>
-
-    <style>
-        /* Responsive image: maintain aspect ratio, never stretch */
-        .img-fluid {
-            width: 100%;
-            height: auto;
-            object-fit: contain;
-            max-width: 100%;
-            display: block;
-        }
-        
-        /* Ensure col-md-6 images are same size and aligned */
-        .col-md-6 img {
-            width: 100%;
-            height: 400px;
-            object-fit: cover;
-        }
-        
-        @media (max-width: 600px) {
-            .row > [class^="col-"],
-            .row > [class*=" col-"] {
-                flex: 0 0 100%;
-                max-width: 100%;
-            }
-            .container, .row, .col-12, .col-md-4, .col-md-6 {
-                padding-left: 0;
-                padding-right: 0;
-                margin-left: 0;
-                margin-right: 0;
-            }
-            .ratio {
-                height: auto;
-                min-height: 200px;
-            }
-            .img-fluid.rounded {
-                border-radius: 8px;
-            }
-            
-            .col-md-6 img {
-                height: auto;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mila Lin Tabach</title>
+<meta name="description" content="Mila Lin Tabach — computer science and film.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..500&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="desk/desk.css">
+<script defer src="desk/desk.js"></script>
 </head>
+<body data-view="desk">
 
-<body>
+<main id="stage">
+  <div id="cam">
 
-    <!-- Navigation -->
-    <nav>
-        <a href="index.html" class="logo">MILA LIN TABACH</a>
-        <ul class="nav-links">
-    <li><a href="swe.html">SWE</a></li>
-     <li class="dropdown">
-            <a href="#">Media ▾</a>
-            <ul class="dropdown-content">
-             <li><a href="video.html">Film</a></li>
-            <li><a href="life.html">Life</a></li>
-            <li><a href="performances.html">Performances</a></li>
-            <li><a href="headshots-events.html">Headshots and Events</a></li>
-            </ul>
-        </li>
-    <li><a href="about.html">About</a></li>
-        </ul>
-        <div class="burger" onclick="toggleMenu()">☰</div>
-    </nav>
+    <!-- wall -->
+    <div class="lay">
+      <div class="abs" style="inset: -600px -800px 300px -800px; background: linear-gradient(180deg, #efe8dc 0%, #f6f1e8 60%, #efe6d8 100%)"></div>
+      <div class="abs" aria-hidden="true" style="left: 560px; top: -40px; width: 420px; height: 640px; background: rgba(255,251,240,.75); transform: skewX(-16deg); filter: blur(14px)"></div>
 
-
-    <section class="container mt-4 mb-5">
-                <div class="cta-buttons">
-            <a class="cta-button" href="swe.html">Tech Projects</a>
-            <a class="cta-button" href="video.html">Film Projects</a>
+      <!-- film posters -->
+      <button class="obj" data-film="1" aria-label="The Commute" style="left: 46px; top: 74px; width: 150px; height: 214px; transform: rotate(-1.5deg)">
+        <div class="in sh poster commute">
+          <h3 class="serif">The Commute</h3>
+          <span class="tape"></span>
         </div>
-
-        <!-- Top Image Grid -->
-        <div class="row mt-4 g-3 mb-4 d-flex align-items-stretch">
-            
-            <!-- Horizontal Images -->
-            <div class="col-md-6">
-                <img src="homepage_photos/h3.jpg" class="img-fluid rounded" alt="Horizontal Photo 1">
-            </div>
-            <div class="col-md-6">
-                    <img src="thumbnails/commute.gif" class="img-fluid rounded" alt="Commute GIF" style="cursor: pointer;">
-                </a>
-            </div>
+      </button>
+      <button class="obj" data-film="3" aria-label="Goodbye, Scruffy" style="left: 214px; top: 112px; width: 130px; height: 186px; transform: rotate(2deg)">
+        <div class="in sh poster scruffy">
+          <h3 class="serif">Goodbye, Scruffy</h3>
+          <span class="tape" style="background: rgba(168, 184, 160, .8)"></span>
         </div>
-
-        <!-- Embedded Videos -->
-        <div class="row mb-4 g-3">
-            <div class="col-md-6">
-                    <img src="thumbnails/friend.gif" class="img-fluid rounded" alt="Friend GIF" style="cursor: pointer;">
-            </div>
-            <div class="col-md-6">
-                    <img src="thumbnails/focus.gif" class="img-fluid rounded" alt="Commute GIF" style="cursor: pointer;">
-            </div>
-            <div class="col-md-6">
-                    <img src="thumbnails/world.gif" class="img-fluid rounded" alt="Commute GIF" style="cursor: pointer;">
-            </div>
-            <div class="col-md-6">
-                    <img src="thumbnails/commute2.gif" class="img-fluid rounded" alt="Commute GIF" style="cursor: pointer;">
-            </div>
-
-            <div class="col-12">
-                    <img src="thumbnails/katie.gif" class="img-fluid rounded" alt="Katie Mitchell Scene" style="cursor: pointer;">
-            </div>
-
-            <div class="col-md-6">
-                    <img src="thumbnails/commute.gif" class="img-fluid rounded" alt="Commute GIF" style="cursor: pointer;">
-            </div>
-        
-
-             <div class="col-md-6">
-                    <img src="thumbnails/stacy.png" class="img-fluid rounded" alt="Commute GIF" style="cursor: pointer;">
-            </div>
-        
+      </button>
+      <button class="obj" data-film="0" aria-label="Dear Friend Who Does Not Speak My Language" style="left: 92px; top: 318px; width: 140px; height: 200px; transform: rotate(-.5deg)">
+        <div class="in sh poster friend">
+          <h3 class="serif">Dear Friend Who Does Not Speak My Language</h3>
+          <span class="tape"></span>
         </div>
+      </button>
+      <span class="abs label hand" style="left: 60px; top: 30px; transform: rotate(-3deg)">Films</span>
 
-        <!-- Single Horizontal Image -->
-        <div class="row mt-4 g-3 mb-4 d-flex align-items-stretch">
-            <div class="col-md-6">
-                <img src="homepage_photos/h8.jpg" class="img-fluid rounded mb-3" alt="Mei Photo">
+
+      <!-- polaroid -->
+
+      <!-- map poster, taped up: São Paulo → New York -->
+      <div class="abs sh map" style="left: 1292px; top: 96px; width: 132px; height: 176px; transform: rotate(2.5deg)">
+        <svg viewBox="-4 -8 394 480" role="img" aria-label="Map: São Paulo to New York">
+          <image href="desk/map.svg" width="420" height="480"/>
+          <mask id="draw"><path class="trace" d="M342,335 Q462,160 227,64" pathLength="1"/></mask>
+          <path d="M342,335 Q462,160 227,64" fill="none" stroke="#d99c7a" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round" mask="url(#draw)"/>
+          <circle cx="342" cy="335" r="14" fill="#d99c7a"/><circle cx="227" cy="64" r="14" fill="#e8c872"/>
+          <text x="318" y="344" text-anchor="end">São Paulo</text>
+          <text x="205" y="73" text-anchor="end">New York</text>
+        </svg>
+        <span class="tape" style="left: -14px; top: 2px; transform: rotate(-38deg)"></span>
+        <span class="tape" style="right: -14px; top: 2px; transform: rotate(38deg)"></span>
+      </div>
+
+      <!-- me: a polaroid with a page underneath; laid out in zoomed-in pixels, scaled to the wall -->
+      <section class="about" aria-label="About me">
+        <div class="sheet">
+          <div class="back">
+            <div>
+              <p class="hand">About me</p>
+              <h2>Mila Lin Tabach</h2>
+              <p class="bio">I am a senior at Columbia University, double majoring in Computer Science and Film, with a strong interest in how technology, design, and storytelling come together to shape user experiences. My coursework follows an applied computer science track, with a focus on artificial intelligence, machine learning, databases, and user interface design.</p>
+              <p class="bio">I have conducted HCI research at Barnard's <a href="https://designtoolslab.org/" target="_blank" rel="noopener">Design Tools Lab</a>, exploring how people interact with creative and technical systems and contributing to user-centered design research. Outside the classroom, I have interned in software development and consulting, gaining experience across technical, product, and strategy teams. In parallel, I have directed student films and theatrical productions, strengthening my skills in leadership, collaboration, and creative problem-solving.</p>
+              <p class="bio">I am seeking roles in Software Development, UI/UX design, UX research, product management, or consulting, where I can bridge technical rigor and creative thinking to build thoughtful, user-focused products in collaborative environments.</p>
+              <a class="go" href="Mila_cv.pdf" data-cv>View Resume</a>
             </div>
-            <div class="col-md-6">
-                <img src="performances/h2.jpg" class="img-fluid rounded mb-3" alt="Mei and Omar Photo">
-            </div>
+            <button id="flip">↺&nbsp;Flip back</button>
+          </div>
         </div>
-
-        <div class="row mt-4 mb-4 justify-content-center">
-            <div class="col-md-8">
-                <img src="performances/v1.jpg" class="img-fluid rounded" alt="Katie Mitchell Scene" style="cursor: pointer;">
-            </div>
-        </div>
-    </section>
-
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Modal for enlarged image -->
-    <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content bg-transparent border-0">
-        <div class="modal-body p-0">
-            <img src="" id="modalImage" class="img-fluid rounded" alt="Enlarged" />
-        </div>
-        </div>
-    </div>
+        <button class="pol" id="pol" data-go="me" aria-label="About me">
+          <span class="face"><img src="desk/me.jpg" alt="Mila Lin Tabach" class="pic"><span class="hand">About me</span></span>
+          <span class="fold"></span>
+        </button>
+        <span class="hinge"></span>
+      </section>
     </div>
 
-    <script>
-    const modal = new bootstrap.Modal(document.getElementById('imageModal'));
-    const modalImage = document.getElementById('modalImage');
+    <!-- shelf -->
+    <div class="lay shelf">
+      <div class="books">
+        <a class="folder" href="Mila_cv.pdf" data-cv aria-label="Resume"><span class="paper"></span><span class="front"><span class="hand">Resume</span></span></a>
+        <!-- favorite books and films, filled in from FAVORITES in desk.js -->
+        <div class="spines" id="spines" aria-label="Favorite books and films"></div>
+        <div aria-hidden="true" style="width: 30px; height: 128px; background: var(--moss); border-radius: 3px; transform: rotate(13deg); transform-origin: bottom left"></div>
+        <div aria-hidden="true" style="margin-left: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+          <div class="sh" style="position: relative; width: 116px; height: 74px; border-radius: 12px; background: #1f2421; margin-bottom: 2px">
+            <span class="abs" style="left: 34px; top: 12px; width: 48px; height: 48px; border-radius: 50%; background: #0d100e; box-shadow: inset 0 0 0 8px #3a423d, inset 12px -10px 0 8px #1c211e"></span>
+            <span class="abs" style="left: 88px; top: 10px; width: 14px; height: 8px; border-radius: 2px; background: #3a423d"></span>
+            <span class="abs" style="left: 12px; top: -9px; width: 26px; height: 11px; border-radius: 3px 3px 0 0; background: #2b322e"></span>
+          </div>
+          <div class="flat" style="width: 140px; background: var(--clay)">In the Blink of an Eye</div>
+          <div style="width: 112px; height: 18px; border-radius: 2px; background: var(--ink)"></div>
+        </div>
+      </div>
+      <div class="abs" style="left: 372px; top: 170px; width: 712px; height: 16px; border-radius: 3px; background: #e2cfb4; box-shadow: 0 1px 0 #f3e6d2 inset, 0 26px 30px -14px rgba(110,80,50,.45)"></div>
+      <div class="abs" aria-hidden="true" style="left: 430px; top: 186px; width: 14px; height: 26px; background: #cdb999; border-radius: 0 0 4px 4px"></div>
+      <p class="abs hand shelf-note">My favorite books and films, lately</p>
+      <div class="abs" aria-hidden="true" style="left: 1020px; top: 186px; width: 14px; height: 26px; background: #cdb999; border-radius: 0 0 4px 4px"></div>
+    </div>
 
-    // Select all images in your gallery
-    document.querySelectorAll('.img-fluid').forEach(img => {
-        img.style.cursor = 'pointer'; // optional, makes it clear it's clickable
-        img.addEventListener('click', () => {
-        modalImage.src = img.src;   // set modal image source
-        modal.show();               // show the modal
-        });
-    });
-    </script>
+    <!-- desk top, tilted away in perspective -->
+    <div class="lay low" aria-hidden="true">
+      <div class="abs" style="left: -800px; right: -800px; top: 540px; height: 34px; background: linear-gradient(transparent, rgba(110,80,50,.18))"></div>
+      <div class="abs" style="left: -800px; right: -800px; top: 900px; height: 1200px; background: #d6c4aa"></div>
+      <div class="abs" style="left: -1000px; top: 560px; width: 3440px; height: 560px; transform-origin: 50% 0; transform: perspective(1000px) rotateX(70deg); background: linear-gradient(180deg, #ecdcc3, #e2cba9 70%, #dcc29e)">
+        <div class="abs" style="left: 1990px; top: 150px; width: 230px; height: 220px; border-radius: 22px; background: var(--sage); box-shadow: 0 6px 0 #8fa487"></div>
+        <div class="abs" style="left: 2072px; top: 196px; width: 66px; height: 108px; border-radius: 33px 33px 30px 30px; background: var(--paper); box-shadow: 0 10px 14px rgba(80,60,40,.25)"><span class="abs" style="left: 32px; top: 8px; width: 2px; height: 34px; background: #e2d6c4"></span></div>
+        <div class="abs" style="left: 1500px; top: 170px; width: 440px; height: 160px; border-radius: 16px; background: var(--paper); box-shadow: 0 8px 0 #e2d6c4, 0 22px 30px rgba(80,60,40,.18); padding: 16px">
+          <div style="width: 100%; height: 100%; background-image: repeating-linear-gradient(90deg, #ece4d7 0 28px, transparent 28px 34px); -webkit-mask: repeating-linear-gradient(0deg, #000 0 26px, transparent 26px 32px); mask: repeating-linear-gradient(0deg, #000 0 26px, transparent 26px 32px)"></div>
+        </div>
+      </div>
+      <div class="abs desk-edge"></div>
+    </div>
+
+    <!-- monitor + mug -->
+    <div class="lay low">
+      <div class="abs" aria-hidden="true" style="left: 600px; top: 586px; width: 240px; height: 26px; border-radius: 50%; background: rgba(90,65,40,.28); filter: blur(8px)"></div>
+      <div class="obj monitor" data-go="code" style="left: 460px; top: 222px; width: 520px; height: 382px">
+        <div class="in">
+          <div style="height: 320px; padding: 14px; border-radius: 22px; background: var(--paper); box-shadow: 0 1px 0 #fff inset, 28px 36px 50px -22px rgba(110,80,50,.5)">
+            <div class="scr">
+              <!-- work: a browser, one tab per project, inside the screen -->
+            <section class="code" aria-label="Work">
+              <div class="tabs"><div id="tabs" role="tablist"></div><button id="all" aria-label="All projects">▦</button></div>
+              <div class="body">
+                <div class="pages" id="pages"></div>
+                <div class="grid" id="grid"></div>
+                <div id="zoom"><img alt=""></div>
+              </div>
+            </section>
+            </div>
+          </div>
+          <div style="width: 74px; height: 46px; margin: 0 auto; background: linear-gradient(90deg, #e3d9c9, #f1e9dc, #e3d9c9)"></div>
+          <div style="width: 210px; height: 16px; margin: 0 auto; border-radius: 50%; background: var(--paper); box-shadow: 0 6px 0 #e2d6c4"></div>
+        </div>
+      </div>
+
+      <div class="abs" aria-hidden="true" style="left: 1036px; top: 596px; width: 120px; height: 20px; border-radius: 50%; background: rgba(90,65,40,.28); filter: blur(6px)"></div>
+      <div class="abs" aria-hidden="true" style="left: 1050px; top: 460px; width: 96px; height: 150px">
+        <div class="abs" style="left: 0; top: 42px; width: 96px; height: 18px; border-radius: 50%; background: #3e4b43; box-shadow: 0 0 0 3px var(--paper)"></div>
+        <div class="abs" style="left: 22px; top: 0; width: 10px; height: 90px; border-radius: 5px 5px 0 0; background: linear-gradient(var(--ink) 0 10%, #f2d9a8 10% 20%, var(--sky) 20%); transform: rotate(-12deg)"></div>
+        <div class="abs" style="left: 42px; top: -14px; width: 10px; height: 100px; border-radius: 5px 5px 0 0; background: linear-gradient(var(--ink) 0 9%, #f2d9a8 9% 18%, var(--butter) 18%); transform: rotate(4deg)"></div>
+        <div class="abs" style="left: 60px; top: 6px; width: 10px; height: 84px; border-radius: 5px 5px 0 0; background: linear-gradient(var(--ink) 0 10%, #f2d9a8 10% 20%, var(--clay) 20%); transform: rotate(15deg)"></div>
+        <div class="abs" style="left: 0; top: 50px; width: 96px; height: 100px; border-radius: 8px 8px 22px 22px; background: repeating-linear-gradient(180deg, var(--paper) 0 12px, var(--ink) 12px 24px); box-shadow: inset -14px 0 0 rgba(0,0,0,.08)"></div>
+        <div class="abs" style="left: 88px; top: 76px; width: 34px; height: 46px; border-radius: 0 22px 22px 0; border: 10px solid var(--paper); border-left: 0"></div>
+      </div>
+
+      <!-- photo album on the table, a few stage prints slipping out from under it; leaves are built in desk.js -->
+      <div class="album-scrim"></div>
+      <div class="obj album" id="album" data-go="album" role="button" tabindex="0" aria-label="Photo album">
+        <img class="loose" src="desk/album/s2.jpg" alt="" style="left: 120px; top: -26px; transform: rotate(9deg)">
+        <img class="loose" src="desk/album/s1.jpg" alt="" style="left: 150px; top: 58px; transform: rotate(-6deg)">
+        <div class="base"></div>
+        <div class="leaves" id="leaves"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- films -->
+  <div class="ov films scrim"></div>
+  <section class="ov films frame" aria-label="Films">
+    <img id="still" src="desk/films/f2.jpg" alt="" class="pic">
+    <iframe title="Film" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    <div class="cap"><h2 id="film-title">The Commute</h2><button id="watch" class="watch">▶&nbsp;&nbsp;Play</button></div>
+  </section>
+  <div class="ov films strip" id="strip"></div>
+
+
+</main>
+
+<!-- the resume opens here, on the page; download from the bar -->
+<dialog id="cv" aria-label="Resume">
+  <div class="cvbar"><a class="dl" href="Mila_cv.pdf" download aria-label="Download resume">↓</a><button id="cvx" aria-label="Close">×</button></div>
+  <div class="cvpage"><img src="desk/cv.jpg" alt="Resume of Mila Lin Tabach" loading="lazy"></div>
+</dialog>
 
 
 </body>
 </html>
-
-

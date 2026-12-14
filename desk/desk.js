@@ -1,0 +1,295 @@
+const W = 1440, H = 900;
+const stage = document.getElementById('stage');
+const cam = document.getElementById('cam');
+
+// Camera framing for each view, in stage pixels. "pan" is the pull-back
+// used when moving between two zoomed-in views.
+const CAM = {
+  desk: 'translate(0px, 0px) scale(1)',
+  code: 'translate(-1008px, -606px) scale(2.4)',
+  films: 'translate(0px, -166px) scale(2.2)',
+  me: 'translate(-4020px, -382px) scale(4)',
+  album: 'translate(470px, -1477px) scale(2.6)',
+  pan: 'translate(-180px, 60px) scale(1.15)',
+};
+const FILMS = [
+  ['Dear Friend Who Does Not Speak My Language', '8JKtavIiRMU'],
+  ['The Commute', 'I88DR-4mf3c'],
+  ['Scene in the Style of Katie Mitchell', 'eG36-9JJowU'],
+  ['Goodbye, Scruffy', 'wYA8_FSWh24'],
+  ['Location Study', 'dMYKNk1HY7Y'],
+  ['Silly Exercise', 'U9X5X2EOGvc'],
+  ['Doppelgänger Test', 'AvX17Sg43ig'],
+];
+
+// Marks for projects without a photo, in a 100×100 box (a = main color, b = accent).
+const M = {
+  petal: [0, 72, 144, 216, 288].map((r) => `<ellipse class="a" cx="50" cy="27" rx="13" ry="20" transform="rotate(${r} 50 50)"/>`).join('') + '<circle class="b" cx="50" cy="50" r="11"/>',
+  clover: '<circle class="a" cx="37" cy="37" r="17"/><circle class="b" cx="63" cy="37" r="17"/><circle class="b" cx="37" cy="63" r="17"/><circle class="a" cx="63" cy="63" r="17"/>',
+  wave: [8, 20, 38, 60, 28, 84, 44, 22, 56, 16, 6].map((h, k) => `<rect class="${k === 5 ? 'b' : 'a'}" x="${8 + k * 8}" y="${50 - h / 2}" width="5" height="${h}" rx="2.5"/>`).join(''),
+};
+// r = media width / height; v = a video file, loop = plays like a GIF; facts come from the resume.
+const PROJECTS = [
+  { n: 'Phoebe', c: '#f2d9a8', img: 'phoebe', r: 1.6, url: 'https://phoebe.work',
+    d: 'The AI teammate that keeps home care agencies running 24/7: it answers calls and texts and fills open shifts in minutes. I build the product.',
+    f: [['75%', 'of open shifts filled in under 15 minutes'], ['24/7', 'calls, texts and outreach, handled']] },
+  { n: 'Social Journaling', c: '#a8b8a0', m: 'clover', url: 'https://designtoolslab.org/',
+    d: 'A collaborative journaling tool built on the tldraw canvas, from six months of design research at the Barnard Design Tools Lab. Paper forthcoming.',
+    f: [['6', 'design principles, from research and interviews'], ['React', 'prototype, tested with users']] },
+  { n: 'Sign Language ML', c: '#9bb0c1', img: 'sign', r: 1,
+    d: 'A convolutional network that reads hand signs from live video, frame by frame.',
+    f: [['90%+', 'test accuracy'], ['Live', 'video, classified frame by frame']] },
+  { n: 'Laugh Meter', c: '#e8c872', m: 'wave', url: 'https://github.com/milatabach/laughing_metter',
+    d: 'Upload a set and see when the audience laughed, and how hard: objective data for comedians on which jokes landed.',
+    f: [['Librosa', 'audio energy → laughter intensity'], ['Timed', 'moment-by-moment results']] },
+  { n: 'How to Use a Camera', c: '#c97b5a', img: 'camera', r: 16 / 9, url: 'https://stacy-the-sassy.onrender.com/camera/back',
+    d: 'A beginner-friendly course on aperture, ISO and shutter speed, with interactive lessons, quizzes and a guide named Stacey the Sassy.',
+    f: [['Quizzes', 'after every lesson'], ['Live', 'deployed on Render']] },
+  { n: 'Billboard 100', c: '#5a675f', img: 'billboard', r: 1.76, url: 'https://github.com/milatabach/BigDataBillboard',
+    d: 'Seventy-six years of Hot 100 songs: who dominated, what the lyrics were about and how their mood tracked the economy.',
+    f: [['1946–2022', 'of Hot 100 charts'], ['VADER', 'lyric sentiment against U.S. GDP']] },
+  { n: 'Worldbuilder', c: '#6d8a6a', img: 'worldbuilder', v: 'worldbuilder', r: 2, url: 'https://worldbuilder.under-construction-forever.com/',
+    d: 'A collaborative storytelling world made with Columbia MFA students. I led the UI team and built the WebGL “Mystic Voice”.',
+    f: [['UI lead', 'with Columbia MFA students'], ['WebGL', 'the Mystic Voice']] },
+  { n: 'Creative Embedded Systems', c: '#eab0a6', img: 'binary',
+    d: 'Two projects I did for a class called Creative Embedded Systems.',
+    parts: [
+      { n: 'Binary Rush', img: 'binary', r: 0.81, d: 'A two-player race game on wireless controllers, with physical buttons and 3D-printed cases.' },
+      { n: 'Fall…ing in Love', img: 'falling', v: 'falling', loop: true, r: 600 / 338, url: 'https://github.com/milatabach/coms3930-module1/tree/main',
+        d: 'A generative love story on a tiny screen: two figures meet, made in Processing.' },
+    ] },
+];
+const HASH = { code: '#work', films: '#films', me: '#me', album: '#photos' };
+
+let view = 'desk';
+let timer;
+
+function show(v) {
+  view = v;
+  document.body.dataset.view = v;
+  cam.style.transform = CAM[v];
+  if (v !== 'films') stopFilm();
+  if (v !== 'me') about.classList.remove('open');
+  clearTimeout(opening);
+  if (v === 'album') opening = setTimeout(() => leaf || turn(1), 900);
+  else turn(-leaf);
+  playVideos();
+}
+
+function go(v) {
+  clearTimeout(timer);
+  history.replaceState(null, '', HASH[v] || location.pathname);
+  const zoomed = (x) => x !== 'desk' && x !== 'pan';
+  if (zoomed(view) && zoomed(v) && view !== v) {
+    show('pan');
+    timer = setTimeout(() => show(v), 520);
+  } else show(v);
+}
+
+// Films play here, in the frame; the player goes away with another film or another view.
+const frame = document.querySelector('.frame');
+let film;
+const player = frame.querySelector('iframe');
+const stopFilm = () => { frame.classList.remove('playing'); player.removeAttribute('src'); };
+document.getElementById('watch').onclick = () => {
+  player.src = `https://www.youtube-nocookie.com/embed/${film}?autoplay=1&rel=0`;
+  frame.classList.add('playing');
+};
+
+function pickFilm(i) {
+  const [title, id] = FILMS[i];
+  document.getElementById('still').src = `desk/films/f${i + 1}.jpg`;
+  document.getElementById('film-title').textContent = title;
+  film = id;
+  stopFilm();
+  document.querySelectorAll('.thumb').forEach((t, j) => t.setAttribute('aria-current', i === j));
+}
+
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
+}
+
+document.getElementById('strip').append(...FILMS.map(([title], i) => {
+  const b = document.createElement('button');
+  b.className = 'thumb';
+  b.setAttribute('aria-label', title);
+  b.innerHTML = `<img src="desk/films/f${i + 1}.jpg" alt="">`;
+  b.onclick = () => pickFilm(i);
+  return b;
+}));
+
+
+const code = document.querySelector('section.code');
+const pages = document.getElementById('pages');
+const tabs = document.getElementById('tabs');
+let tab = -1;
+
+const mark = (p) => `<svg class="mk" viewBox="0 0 100 100" aria-hidden="true" style="--a:#2f3a33;--b:#fbf8f2">${M[p.m]}</svg>`;
+
+// Each media box keeps the file's own shape, within w×h (or its natural width).
+function media(p, w = 620, h = 420) {
+  if (p.m) return `<div class="media art" style="width:380px;height:380px;background:${p.c}">${mark(p)}</div>`;
+  w = Math.min(p.max || w, h * p.r);
+  const box = `class="media" style="width:${w}px;height:${w / p.r}px"`;
+  if (p.v) return `<div ${box}><video src="desk/work/${p.v}.mp4" poster="desk/work/${p.img}.jpg" muted playsinline loop preload="none"${p.loop ? '' : ' controls'}></video></div>`;
+  return `<button ${box} data-zoom="desk/work/${p.img}.jpg" aria-label="Enlarge"><img src="desk/work/${p.img}.jpg" alt="${p.n}"></button>`;
+}
+
+// Tabs and pages: one per project. Swiping (or a tab click, or ← →) scrolls
+// the page strip; whichever page is in view sets the active tab and address.
+tabs.append(...PROJECTS.map((p, i) => {
+  const b = document.createElement('button');
+  b.innerHTML = `<i style="background:${p.c}"></i><span>${p.n}</span>`;
+  b.onclick = () => toTab(i);
+  return b;
+}));
+const link = (url) => url ? `<a class="go" href="${url}" target="_blank" rel="noopener">${url.includes('github.com') ? 'GitHub' : new URL(url).hostname.replace('www.', '')}&nbsp;↗</a>` : '';
+// A project made of several pieces gets one row per piece, each with its own title and description.
+pages.innerHTML = PROJECTS.map((p) => p.parts
+  ? `<article class="set"><p class="kicker">${p.d}</p>${p.parts.map((q) => `<div class="row">${media(q, 420, 220)}
+    <div class="copy"><h3>${q.n}</h3><p class="desc">${q.d}</p>${link(q.url)}</div></div>`).join('')}</article>`
+  : `<article>${media(p)}
+  <div class="copy"><h3>${p.n}</h3><p class="desc">${p.d}</p>
+  <dl>${p.f.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${link(p.url)}</div></article>`).join('');
+
+// ▦ shows every tab at once.
+document.getElementById('grid').innerHTML = PROJECTS.map((p, i) => `<button data-tab="${i}">
+  <span class="th" style="background:${p.c}">${p.img ? `<img src="desk/work/${p.img}.jpg" alt="">` : mark(p)}</span>${p.n}</button>`).join('');
+
+function toTab(i, instant) {
+  i = Math.max(0, Math.min(PROJECTS.length - 1, i));
+  pages.scrollTo({ left: i * pages.clientWidth, behavior: instant ? 'instant' : 'smooth' });
+}
+
+function setTab(i) {
+  if (i === tab) return;
+  tab = i;
+  [...tabs.children].forEach((b, j) => b.setAttribute('aria-current', i === j));
+  [...pages.children].forEach((a, j) => a.classList.toggle('on', i === j));
+  playVideos();
+}
+
+// Only the video on the page in view plays, and only while Work is open.
+function playVideos() {
+  pages.querySelectorAll('video').forEach((v) => {
+    if (view === 'code' && v.closest('article') === pages.children[tab]) v.play().catch(() => {});
+    else v.pause();
+  });
+}
+
+pages.addEventListener('scroll', () => setTab(Math.round(pages.scrollLeft / pages.clientWidth)));
+document.getElementById('all').onclick = () => code.classList.toggle('over');
+code.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab], [data-zoom], #zoom');
+  if (!t) return;
+  const zoom = document.getElementById('zoom');
+  if (t.dataset.tab) { toTab(+t.dataset.tab, true); code.classList.remove('over'); }
+  else if (t.dataset.zoom) { zoom.firstChild.src = t.dataset.zoom; zoom.classList.add('on'); }
+  else zoom.classList.remove('on');
+});
+setTab(0);
+
+// On the desk, the browser in the monitor slides through the projects on its own.
+setInterval(() => { if (view === 'desk') toTab((tab + 1) % PROJECTS.length); }, 9000);
+
+// In a view, a click outside what you zoomed into goes back to the desk.
+const FOCUS = { code: '.monitor', films: '.frame, .strip', me: '.about .sheet, .about .pol', album: '#album' };
+document.addEventListener('click', (e) => {
+  if (view === 'desk' || view === 'pan' || e.target.closest(`${FOCUS[view]}, dialog`)) return;
+  go('desk');
+});
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-go], [data-film]');
+  if (!el || el.dataset.go === view) return;
+  if (el.dataset.film) pickFilm(+el.dataset.film);
+  go(el.dataset.go || 'films');
+});
+// About: the polaroid turns like a page to show the one underneath.
+const about = document.querySelector('.about');
+document.getElementById('pol').onclick = () => view === 'me' && about.classList.add('open');
+document.getElementById('flip').onclick = () => about.classList.remove('open');
+
+document.addEventListener('keydown', (e) => {
+  if (cv.open) return;
+  if (view === 'album' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return turn(e.key === 'ArrowRight' ? 1 : -1);
+  const zoom = document.getElementById('zoom');
+  if (e.key === 'Escape' && zoom.classList.contains('on')) zoom.classList.remove('on');
+  else if (e.key === 'Escape' && code.classList.contains('over')) code.classList.remove('over');
+  else if (e.key === 'Escape' && about.classList.contains('open')) about.classList.remove('open');
+  else if (e.key === 'Escape') go('desk');
+  else if (view === 'code' && e.key === 'ArrowRight') toTab(tab + 1);
+  else if (view === 'code' && e.key === 'ArrowLeft') toTab(tab - 1);
+});
+
+addEventListener('resize', fit);
+fit();
+pickFilm(1);
+
+// Favorite books and films on the shelf. Titles to come; a spine shows its title when it has one.
+const FAVORITES = 'book film book book film book film film book book film book'.split(' ').map((k) => ({ k, t: '' }));
+FAVORITES[0].t = 'A Cabeça do Santo';
+const HUES = ['#a8b8a0', '#e8c872', '#c97b5a', '#9cb3c9', '#e3d5c0', '#d99c7a', '#6d8a6a', '#eab0a6'];
+document.getElementById('spines').innerHTML = FAVORITES.map(({ k, t }, i) => k === 'film'
+  ? `<div class="book film" style="width:15px;height:128px;--band:${HUES[(i + 3) % HUES.length]}"><span>${t}</span></div>`
+  : `<div class="book" style="width:${t ? 26 : 18 + (i * 7) % 12}px;height:${t ? 134 : 100 + (i * 13) % 32}px;background:${HUES[i % HUES.length]}"><span>${t}</span></div>`).join('');
+
+// The resume opens in a panel on the page, with a download button.
+const cv = document.getElementById('cv');
+document.querySelectorAll('[data-cv]').forEach((a) => a.onclick = (e) => {
+  e.preventDefault();
+  cv.showModal();
+});
+document.getElementById('cvx').onclick = () => cv.close();
+cv.onclick = (e) => e.target === cv && cv.close();
+
+
+// Photo album: the cover, then one big photo per page, or upright photos side by side (a list).
+// Each leaf holds two pages, front and back. A section starts with its title.
+const ALBUM = [
+  { t: 'Performance', p: 's1' }, { p: 's2' }, { p: 's3' }, { p: 's4' }, { p: 's5' },
+  { p: ['s6'] }, { p: 's7' }, { p: 's8' }, { p: 's9' }, { p: 's10' },
+  { t: 'Art', p: 'c1' }, { p: 'c2' }, { p: 'c3' }, { p: 'c4' }, { p: 'c5' },
+  { p: 'g1' }, { p: 'g2' },
+  { p: 'm1' }, { p: 'm2' }, { p: ['m3', 'm4'] },
+  { p: 'u1' }, { p: 'u2' }, { p: 'u3' }, { p: 'u4' },
+  { t: 'Event photography', p: 'e7' }, { p: 'e8' }, { p: 'e9' }, { p: 'e10' },
+  { p: 'e3' }, { p: 'e4' }, { p: 'e5' }, { p: 'e6' }, { p: 'e1' }, { p: 'e2' },
+];
+const page = (q) => `<div class="pg"><p class="hand mg">${q.t ? `<b>${q.t}</b>` : ''}</p><div class="pics">${
+  [].concat(q.p).map((name) => `<img src="desk/album/${name}.jpg" alt="" loading="lazy"${Array.isArray(q.p) ? ' class="v"' : ''}>`).join('')}</div></div>`;
+const index = `<div class="pg toc"><ul class="index hand">${ALBUM.map((q, i) => q.t ? `<li><button data-page="${i}">${q.t}</button></li>` : '').join('')}</ul></div>`;
+const faces = [index, ...ALBUM.map(page)];
+if (faces.length % 2) faces.push('<div class="pg"></div>');
+const leavesEl = document.getElementById('leaves');
+leavesEl.innerHTML = [`<div class="leaf"><div class="cover"><span class="hand">Photos</span></div><div class="verso">${faces[0]}</div></div>`,
+  ...Array.from({ length: faces.length / 2 - 1 }, (_, i) => `<div class="leaf"><div>${faces[2 * i + 1]}</div><div class="verso">${faces[2 * i + 2]}</div></div>`),
+  `<div class="leaf"><div>${faces[faces.length - 1]}</div><div class="verso"></div></div>`].join('');
+const leaves = [...leavesEl.children];
+let leaf = 0;
+let opening;
+function turn(d) {
+  leaf = Math.max(0, Math.min(leaves.length - 1, leaf + d));
+  leaves.forEach((l, i) => {
+    l.classList.toggle('turned', i < leaf);
+    l.style.zIndex = i < leaf ? i : leaves.length - i;
+  });
+}
+turn(0);
+// In its view: the right page turns forward, the left page back, a section in the index jumps there.
+document.getElementById('album').addEventListener('click', (e) => {
+  if (view !== 'album') return;
+  const to = e.target.closest('[data-page]');
+  if (to) return turn(Math.floor((+to.dataset.page + 1) / 2) + 1 - leaf);
+  const l = e.target.closest('.leaf');
+  if (l) turn(l.classList.contains('turned') ? -1 : 1);
+});
+let wheelAt = 0;
+addEventListener('wheel', (e) => {
+  if (view !== 'album' || Date.now() - wheelAt < 700 || Math.abs(e.deltaY) < 8) return;
+  wheelAt = Date.now();
+  turn(e.deltaY > 0 ? 1 : -1);
+}, { passive: true });
+
+show(Object.keys(HASH).find((k) => HASH[k] === location.hash) || 'desk');
