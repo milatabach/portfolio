@@ -9,7 +9,9 @@ const CAM = {
   code: 'translate(-1008px, -606px) scale(2.4)',
   films: 'translate(0px, -166px) scale(2.2)',
   me: 'translate(-4020px, -382px) scale(4)',
-  album: 'translate(470px, -1477px) scale(2.6)',
+  photos: 'translate(470px, -1477px) scale(2.6)',
+  events: 'translate(387px, -1399px) scale(2.6)',
+  shelf: 'translate(-809px, 177px) scale(2.1)',
   pan: 'translate(-180px, 60px) scale(1.15)',
 };
 const FILMS = [
@@ -59,7 +61,7 @@ const PROJECTS = [
         d: 'A generative love story on a tiny screen: two figures meet, made in Processing.' },
     ] },
 ];
-const HASH = { code: '#work', films: '#films', me: '#me', album: '#photos' };
+const HASH = { code: '#work', films: '#films', me: '#me', photos: '#photos', events: '#events', shelf: '#shelf' };
 
 let view = 'desk';
 let timer;
@@ -71,8 +73,11 @@ function show(v) {
   if (v !== 'films') stopFilm();
   if (v !== 'me') about.classList.remove('open');
   clearTimeout(opening);
-  if (v === 'album') opening = setTimeout(() => leaf || turn(1), 900);
-  else turn(-leaf);
+  Object.entries(albums).forEach(([k, a]) => {
+    a.el.classList.toggle('active', k === v);
+    if (k === v) opening = setTimeout(() => a.leaf || a.turn(1), 900);
+    else a.turn(-a.leaf);
+  });
   playVideos();
 }
 
@@ -86,38 +91,25 @@ function go(v) {
   } else show(v);
 }
 
-// Films play here, in the frame; the player goes away with another film or another view.
-const frame = document.querySelector('.frame');
-let film;
-const player = frame.querySelector('iframe');
-const stopFilm = () => { frame.classList.remove('playing'); player.removeAttribute('src'); };
-document.getElementById('watch').onclick = () => {
-  player.src = `https://www.youtube-nocookie.com/embed/${film}?autoplay=1&rel=0`;
-  frame.classList.add('playing');
-};
-
-function pickFilm(i) {
-  const [title, id] = FILMS[i];
-  document.getElementById('still').src = `desk/films/f${i + 1}.jpg`;
-  document.getElementById('film-title').textContent = title;
-  film = id;
-  stopFilm();
-  document.querySelectorAll('.thumb').forEach((t, j) => t.setAttribute('aria-current', i === j));
-}
+// Films: a list on a sheet. A row plays its film in place, full width; another film or another view stops it.
+const list = document.getElementById('film-list');
+list.innerHTML = FILMS.map(([t], i) => `<div class="row"><button class="th" aria-label="Play ${t}"><img src="desk/films/f${i + 1}.jpg" alt=""><i>▶</i></button><h3>${t}</h3></div>`).join('');
+const rows = [...list.children];
+const stopFilm = () => { const p = list.querySelector('.playing'); if (p) { p.classList.remove('playing'); p.querySelector('iframe').remove(); } };
+const pickFilm = (i) => rows.forEach((r, k) => r.classList.toggle('on', k === i));
+rows.forEach((r, i) => r.onclick = () => {
+  if (r.classList.contains('playing')) return;
+  stopFilm(); pickFilm(i);
+  r.classList.add('playing');
+  r.querySelector('.th').insertAdjacentHTML('beforeend', `<iframe src="https://www.youtube-nocookie.com/embed/${FILMS[i][1]}?autoplay=1&rel=0" title="${FILMS[i][0]}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`);
+  r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
 
 function fit() {
   const s = Math.min(innerWidth / W, innerHeight / H);
   stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
 }
 
-document.getElementById('strip').append(...FILMS.map(([title], i) => {
-  const b = document.createElement('button');
-  b.className = 'thumb';
-  b.setAttribute('aria-label', title);
-  b.innerHTML = `<img src="desk/films/f${i + 1}.jpg" alt="">`;
-  b.onclick = () => pickFilm(i);
-  return b;
-}));
 
 
 const code = document.querySelector('section.code');
@@ -194,7 +186,7 @@ setTab(0);
 setInterval(() => { if (view === 'desk') toTab((tab + 1) % PROJECTS.length); }, 9000);
 
 // In a view, a click outside what you zoomed into goes back to the desk.
-const FOCUS = { code: '.monitor', films: '.frame, .strip', me: '.about .sheet, .about .pol', album: '#album' };
+const FOCUS = { code: '.monitor', films: '.sheet', me: '.about .sheet, .about .pol', photos: '.album.active', events: '.album.active', shelf: '.books, .postit' };
 document.addEventListener('click', (e) => {
   if (view === 'desk' || view === 'pan' || e.target.closest(`${FOCUS[view]}, dialog`)) return;
   go('desk');
@@ -202,8 +194,9 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-go], [data-film]');
-  if (!el || el.dataset.go === view) return;
-  if (el.dataset.film) pickFilm(+el.dataset.film);
+  if (!el || el.dataset.go === view || e.target.closest('[data-cv]')) return;
+  e.preventDefault();
+  if (el.dataset.film) { stopFilm(); pickFilm(+el.dataset.film); }
   go(el.dataset.go || 'films');
 });
 // About: the polaroid turns like a page to show the one underneath.
@@ -213,7 +206,7 @@ document.getElementById('flip').onclick = () => about.classList.remove('open');
 
 document.addEventListener('keydown', (e) => {
   if (cv.open) return;
-  if (view === 'album' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return turn(e.key === 'ArrowRight' ? 1 : -1);
+  if (albums[view] && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return albums[view].turn(e.key === 'ArrowRight' ? 1 : -1);
   const zoom = document.getElementById('zoom');
   if (e.key === 'Escape' && zoom.classList.contains('on')) zoom.classList.remove('on');
   else if (e.key === 'Escape' && code.classList.contains('over')) code.classList.remove('over');
@@ -225,15 +218,26 @@ document.addEventListener('keydown', (e) => {
 
 addEventListener('resize', fit);
 fit();
-pickFilm(1);
 
 // Favorite books and films on the shelf. Titles to come; a spine shows its title when it has one.
-const FAVORITES = 'book film book book film book film film book book film book'.split(' ').map((k) => ({ k, t: '' }));
-FAVORITES[0].t = 'A Cabeça do Santo';
+const FAVORITES = [
+  ['book', 'A Cabeça do Santo'], ['film', 'Hamnet'], ['book', 'Her Body and Other Parties'], ['film', 'Real Women Have Curves'],
+  ['film', 'Poor Things'], ['book', ''], ['film', 'The Lobster'], ['film', 'Aquarius'],
+].map(([k, t]) => ({ k, t }));
 const HUES = ['#a8b8a0', '#e8c872', '#c97b5a', '#9cb3c9', '#e3d5c0', '#d99c7a', '#6d8a6a', '#eab0a6'];
 document.getElementById('spines').innerHTML = FAVORITES.map(({ k, t }, i) => k === 'film'
-  ? `<div class="book film" style="width:15px;height:128px;--band:${HUES[(i + 3) % HUES.length]}"><span>${t}</span></div>`
-  : `<div class="book" style="width:${t ? 26 : 18 + (i * 7) % 12}px;height:${t ? 134 : 100 + (i * 13) % 32}px;background:${HUES[i % HUES.length]}"><span>${t}</span></div>`).join('');
+  ? `<div class="book film" style="width:${t.length > 14 ? 24 : 17}px;height:130px;--band:${HUES[(i + 3) % HUES.length]}"><span>${t}</span></div>`
+  : `<div class="book" style="width:${t ? (t.length > 18 ? 30 : 24) : 18 + (i * 7) % 12}px;height:${t ? 134 : 100 + (i * 13) % 32}px;background:${HUES[i % HUES.length]}"><span>${t}</span></div>`).join('');
+
+// Records on the shelf, each in its sleeve: t is the album (shown on hover), a the sleeve color, b the record label color.
+const VINYLS = [
+  { t: '', a: '#e8c872', b: '#c97b5a' },
+];
+document.getElementById('vinyls').innerHTML = VINYLS.map(({ t, a, b }) => `<div class="vinyl" style="--a:${a};--b:${b}"${t ? ` title="${t}"` : ''}><i></i></div>`).join('');
+
+// Favorite Tiny Desk concerts, as a stack of cassettes; each one finds its concert on YouTube.
+const TINY_DESKS = ['Mac Miller', 'Olivia Dean', 'Doechii', 'Mac Ayres', 'Isaiah Rashad'];
+document.getElementById('tapes').innerHTML = TINY_DESKS.map((t, i) => `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(`${t} NPR Tiny Desk`)}" target="_blank" rel="noopener" title="${t} · Tiny Desk" style="--c:${HUES[(i * 3 + 2) % HUES.length]}"><span>${t}</span></a>`).join('');
 
 // The resume opens in a panel on the page, with a download button.
 const cv = document.getElementById('cv');
@@ -245,51 +249,61 @@ document.getElementById('cvx').onclick = () => cv.close();
 cv.onclick = (e) => e.target === cv && cv.close();
 
 
-// Photo album: the cover, then one big photo per page, or upright photos side by side (a list).
-// Each leaf holds two pages, front and back. A section starts with its title.
-const ALBUM = [
-  { t: 'Performance', p: 's1' }, { p: 's2' }, { p: 's3' }, { p: 's4' }, { p: 's5' },
-  { p: ['s6'] }, { p: 's7' }, { p: 's8' }, { p: 's9' }, { p: 's10' },
-  { t: 'Art', p: 'c1' }, { p: 'c2' }, { p: 'c3' }, { p: 'c4' }, { p: 'c5' },
-  { p: 'g1' }, { p: 'g2' },
-  { p: 'm1' }, { p: 'm2' }, { p: ['m3', 'm4'] },
-  { p: 'u1' }, { p: 'u2' }, { p: 'u3' }, { p: 'u4' },
-  { t: 'Event photography', p: 'e7' }, { p: 'e8' }, { p: 'e9' }, { p: 'e10' },
-  { p: 'e3' }, { p: 'e4' }, { p: 'e5' }, { p: 'e6' }, { p: 'e1' }, { p: 'e2' },
-];
-const page = (q) => `<div class="pg"><p class="hand mg">${q.t ? `<b>${q.t}</b>` : ''}</p><div class="pics">${
+// Photo albums: the cover, then one big photo per page, or upright photos side by side (a list).
+// Each leaf holds two pages, front and back; performance comes first, then art.
+const ALBUMS = {
+  photos: [
+    { p: 's1' }, { p: 's2' }, { p: 's3' }, { p: 's4' }, { p: 's5' },
+    { p: ['s6'] }, { p: 's7' }, { p: 's8' }, { p: 's9' }, { p: 's10' },
+    { p: 'c1' }, { p: 'c2' }, { p: 'c3' }, { p: 'c4' }, { p: 'c5' },
+    { p: 'g1' }, { p: 'g2' },
+    { p: 'm1' }, { p: 'm2' }, { p: ['m3', 'm4'] },
+    { p: 'u1' }, { p: 'u2' }, { p: 'u3' }, { p: 'u4' },
+  ],
+  events: [
+    { p: 'e7' }, { p: 'e8' }, { p: 'e9' }, { p: 'e10' },
+    { p: 'e3' }, { p: 'e4' }, { p: 'e5' }, { p: 'e6' }, { p: 'e1' }, { p: 'e2' },
+  ],
+};
+const page = (q) => `<div class="pg"><div class="pics">${
   [].concat(q.p).map((name) => `<img src="desk/album/${name}.jpg" alt="" loading="lazy"${Array.isArray(q.p) ? ' class="v"' : ''}>`).join('')}</div></div>`;
-const index = `<div class="pg toc"><ul class="index hand">${ALBUM.map((q, i) => q.t ? `<li><button data-page="${i}">${q.t}</button></li>` : '').join('')}</ul></div>`;
-const faces = [index, ...ALBUM.map(page)];
-if (faces.length % 2) faces.push('<div class="pg"></div>');
-const leavesEl = document.getElementById('leaves');
-leavesEl.innerHTML = [`<div class="leaf"><div class="cover"><span class="hand">Photos</span></div><div class="verso">${faces[0]}</div></div>`,
-  ...Array.from({ length: faces.length / 2 - 1 }, (_, i) => `<div class="leaf"><div>${faces[2 * i + 1]}</div><div class="verso">${faces[2 * i + 2]}</div></div>`),
-  `<div class="leaf"><div>${faces[faces.length - 1]}</div><div class="verso"></div></div>`].join('');
-const leaves = [...leavesEl.children];
-let leaf = 0;
-let opening;
-function turn(d) {
-  leaf = Math.max(0, Math.min(leaves.length - 1, leaf + d));
-  leaves.forEach((l, i) => {
-    l.classList.toggle('turned', i < leaf);
-    l.style.zIndex = i < leaf ? i : leaves.length - i;
+
+function makeAlbum(el, pages) {
+  const faces = pages.map(page);
+  if (faces.length % 2) faces.push('<div class="pg"></div>');
+  const leavesEl = el.querySelector('.leaves');
+  leavesEl.innerHTML = [`<div class="leaf"><div class="cover"><span>${el.dataset.label}</span></div><div class="verso">${faces[0]}</div></div>`,
+    ...Array.from({ length: faces.length / 2 - 1 }, (_, i) => `<div class="leaf"><div>${faces[2 * i + 1]}</div><div class="verso">${faces[2 * i + 2]}</div></div>`),
+    `<div class="leaf"><div>${faces[faces.length - 1]}</div><div class="verso"></div></div>`].join('');
+  const leaves = [...leavesEl.children];
+  const album = {
+    el,
+    leaf: 0,
+    turn(d) {
+      album.leaf = Math.max(0, Math.min(leaves.length - 1, album.leaf + d));
+      el.classList.toggle('open', album.leaf > 0);
+      leaves.forEach((l, i) => {
+        l.classList.toggle('turned', i < album.leaf);
+        l.style.zIndex = i < album.leaf ? i : leaves.length - i;
+      });
+    },
+  };
+  // In its view: the right page turns forward, the left page back.
+  el.addEventListener('click', (e) => {
+    if (!el.classList.contains('active')) return;
+    const l = e.target.closest('.leaf');
+    if (l) album.turn(l.classList.contains('turned') ? -1 : 1);
   });
+  album.turn(0);
+  return album;
 }
-turn(0);
-// In its view: the right page turns forward, the left page back, a section in the index jumps there.
-document.getElementById('album').addEventListener('click', (e) => {
-  if (view !== 'album') return;
-  const to = e.target.closest('[data-page]');
-  if (to) return turn(Math.floor((+to.dataset.page + 1) / 2) + 1 - leaf);
-  const l = e.target.closest('.leaf');
-  if (l) turn(l.classList.contains('turned') ? -1 : 1);
-});
+const albums = Object.fromEntries(Object.entries(ALBUMS).map(([k, pages]) => [k, makeAlbum(document.querySelector(`[data-album="${k}"]`), pages)]));
+let opening;
 let wheelAt = 0;
 addEventListener('wheel', (e) => {
-  if (view !== 'album' || Date.now() - wheelAt < 700 || Math.abs(e.deltaY) < 8) return;
+  if (!albums[view] || Date.now() - wheelAt < 700 || Math.abs(e.deltaY) < 8) return;
   wheelAt = Date.now();
-  turn(e.deltaY > 0 ? 1 : -1);
+  albums[view].turn(e.deltaY > 0 ? 1 : -1);
 }, { passive: true });
 
 show(Object.keys(HASH).find((k) => HASH[k] === location.hash) || 'desk');

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mila Lin Tabach</title>
 <meta name="description" content="Mila Lin Tabach — computer science and film.">
-<link rel="icon" type="image/png" href="logo.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..500&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
@@ -22,26 +22,67 @@
       <div class="abs" style="inset: -600px -800px 300px -800px; background: linear-gradient(180deg, #efe8dc 0%, #f6f1e8 60%, #efe6d8 100%)"></div>
       <div class="abs" aria-hidden="true" style="left: 560px; top: -40px; width: 420px; height: 640px; background: rgba(255,251,240,.75); transform: skewX(-16deg); filter: blur(14px)"></div>
 
+      <!-- a black bass hung high on the wall: only its bottom edge shows, past the corner -->
+      <svg class="bass" viewBox="0 0 160 620" aria-hidden="true">
+        <rect x="64" y="10" width="34" height="10" rx="3" fill="#cdb999"/>
+        <path d="M66 18h30l-3 88H69z" fill="#2f3a33"/>
+        <g fill="#d8c9a8"><circle cx="64" cy="34" r="5"/><circle cx="64" cy="56" r="5"/><circle cx="98" cy="34" r="5"/><circle cx="98" cy="56" r="5"/></g>
+        <rect x="72" y="100" width="18" height="300" fill="#c9a16d"/>
+        <g stroke="#e9d9b8" stroke-width="1.5"><path d="M72 150h18M72 196h18M72 238h18M72 276h18M72 310h18M72 340h18M72 366h18"/></g>
+        <path d="M40 390c-10-30 30-40 42-10c12-30 52-20 42 10c34 26 40 90 20 140c-20 56-110 66-138 18c-26-46-6-120 34-158z" fill="#1b1e1c"/>
+        <path d="M50 420c14-10 30-6 32 10l2 120c-22 10-44 4-52-14c-8-40 4-96 18-116z" fill="#2c312e"/>
+        <rect x="58" y="470" width="46" height="10" rx="3" fill="#1f2421"/>
+        <rect x="62" y="540" width="38" height="12" rx="3" fill="#8a8f8b"/>
+        <g stroke="#f2ecdf" stroke-width="1" opacity=".7"><path d="M76 20v532M80 20v532M84 20v532M88 20v532"/></g>
+      </svg>
       <!-- film posters -->
-      <button class="obj" data-film="1" aria-label="The Commute" style="left: 46px; top: 74px; width: 150px; height: 214px; transform: rotate(-1.5deg)">
+      <button class="obj" data-film="1" aria-label="The Commute" style="left: 104px; top: 74px; width: 120px; height: 172px; transform: rotate(-1.5deg)">
         <div class="in sh poster commute">
-          <h3 class="serif">The Commute</h3>
+          <svg viewBox="0 0 100 143" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="100" height="143" fill="#d8a68c"/>
+            <rect y="104" width="100" height="39" fill="#bfa38c"/><rect y="104" width="100" height="2" fill="#a88a72"/>
+            <rect x="10" y="50" width="56" height="44" fill="#efe3d6" opacity=".55"/>
+            <g fill="#3e4a42"><rect x="9" y="48" width="2" height="57"/><rect x="65" y="48" width="2" height="57"/></g>
+            <path d="M5 41h66l-3 8H8z" fill="#2f4a3c"/>
+            <rect x="14" y="88" width="48" height="3" fill="#5b4a3c"/>
+            <g fill="#2a2522"><circle cx="20" cy="70" r="3.6"/><path d="M16 75h8l1 18h-10z"/><circle cx="31" cy="68" r="3.6"/><path d="M27 73h8l1 14h-10z"/><path d="M27 87h9l1 17h-3l-1-12h-6z"/><circle cx="48" cy="72" r="3.4"/><path d="M44 77h8v12h-8z"/></g>
+            <g fill="none" stroke="#2a2522" stroke-width="3.2" stroke-linecap="round"><path d="M18 92v12M22 92v12M46 88l-3 15M51 88l2 15"/></g>
+            <g fill="#2a2522"><circle cx="86" cy="66" r="3.6"/><path d="M82 72l8 1l-2 17l-7-1z"/></g>
+            <g fill="none" stroke="#2a2522" stroke-width="3" stroke-linecap="round"><path d="M84 88l-7 9l-4 8M87 89l6 8l5 2M83 75l-7 8M89 75l5 7"/></g>
+          </svg>
+          <h3 class="serif" style="left: 9px; bottom: 9px; color: var(--cream)">The Commute</h3>
           <span class="tape"></span>
         </div>
       </button>
-      <button class="obj" data-film="3" aria-label="Goodbye, Scruffy" style="left: 214px; top: 112px; width: 130px; height: 186px; transform: rotate(2deg)">
+      <button class="obj" data-film="3" aria-label="Goodbye, Scruffy" style="left: 246px; top: 104px; width: 104px; height: 150px; transform: rotate(2deg)">
         <div class="in sh poster scruffy">
-          <h3 class="serif">Goodbye, Scruffy</h3>
+          <h3 class="serif" style="left: 10px; top: 12px; color: #8a4f36; font-size: 16px; font-style: italic">Goodbye,<br>Scruffy</h3>
           <span class="tape" style="background: rgba(168, 184, 160, .8)"></span>
         </div>
       </button>
-      <button class="obj" data-film="0" aria-label="Dear Friend Who Does Not Speak My Language" style="left: 92px; top: 318px; width: 140px; height: 200px; transform: rotate(-.5deg)">
+      <button class="obj" data-film="0" aria-label="Dear Friend Who Does Not Speak My Language" style="left: 150px; top: 282px; width: 112px; height: 160px; transform: rotate(-.5deg)">
         <div class="in sh poster friend">
-          <h3 class="serif">Dear Friend Who Does Not Speak My Language</h3>
+          <svg viewBox="0 0 100 143" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><g id="pair" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="36" cy="40" r="5.5" style="stroke-width: var(--o)"/>
+              <path d="M34 48h8l7 34H27z" style="stroke-width: calc(1px + var(--o))"/>
+              <path d="M35 51l-9-13l-2-14M41 52l11 5l8-4M33 82l-5 22l-6 12M43 82l3 20l6 12" fill="none" style="stroke-width: calc(4px + var(--o))"/>
+              <circle cx="69" cy="44" r="5.5" style="stroke-width: var(--o)"/>
+              <path d="M68 52l5 28" fill="none" style="stroke-width: calc(8px + var(--o))"/>
+              <path d="M67 56l-7-3M71 56l11-11l5-14M73 80l-6 24l3 14M73 80l9 20l6 12" fill="none" style="stroke-width: calc(4px + var(--o))"/>
+            </g></defs>
+            <rect width="100" height="143" fill="#d3d0ca"/>
+            <g transform="translate(-4 22) scale(.86)"><use href="#pair" style="--o: 15px" stroke="#e26aa8" fill="#e26aa8"/>
+            <use href="#pair" style="--o: 10px" stroke="#6fb36d" fill="#6fb36d"/>
+            <use href="#pair" style="--o: 5px" stroke="#e8c14a" fill="#e8c14a"/>
+            <use href="#pair" style="--o: 1.5px" stroke="#d3d0ca" fill="#d3d0ca"/>
+            <use href="#pair" style="--o: 0px" stroke="#26231f" fill="#26231f"/></g>
+          </svg>
+          <h3 class="serif" style="right: 8px; top: 9px; width: 70px; text-align: right; font-size: 8.5px">Dear Friend Who Does Not Speak My Language</h3>
           <span class="tape"></span>
         </div>
       </button>
-      <span class="abs label hand" style="left: 60px; top: 30px; transform: rotate(-3deg)">Films</span>
+      <span class="abs label hand" style="left: 116px; top: 30px; transform: rotate(-3deg)">Films</span>
 
 
       <!-- polaroid -->
@@ -65,7 +106,7 @@
         <div class="sheet">
           <div class="back">
             <div>
-              <p class="hand">About me</p>
+              
               <h2>Mila Lin Tabach</h2>
               <p class="bio">I am a senior at Columbia University, double majoring in Computer Science and Film, with a strong interest in how technology, design, and storytelling come together to shape user experiences. My coursework follows an applied computer science track, with a focus on artificial intelligence, machine learning, databases, and user interface design.</p>
               <p class="bio">I have conducted HCI research at Barnard's <a href="https://designtoolslab.org/" target="_blank" rel="noopener">Design Tools Lab</a>, exploring how people interact with creative and technical systems and contributing to user-centered design research. Outside the classroom, I have interned in software development and consulting, gaining experience across technical, product, and strategy teams. In parallel, I have directed student films and theatrical productions, strengthening my skills in leadership, collaboration, and creative problem-solving.</p>
@@ -85,25 +126,31 @@
 
     <!-- shelf -->
     <div class="lay shelf">
-      <div class="books">
+      <div class="books" data-go="shelf" aria-label="Shelf">
         <a class="folder" href="Mila_cv.pdf" data-cv aria-label="Resume"><span class="paper"></span><span class="front"><span class="hand">Resume</span></span></a>
+        <div class="duck" aria-hidden="true"><i></i></div>
         <!-- favorite books and films, filled in from FAVORITES in desk.js -->
         <div class="spines" id="spines" aria-label="Favorite books and films"></div>
-        <div aria-hidden="true" style="width: 30px; height: 128px; background: var(--moss); border-radius: 3px; transform: rotate(13deg); transform-origin: bottom left"></div>
         <div aria-hidden="true" style="margin-left: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px">
           <div class="sh" style="position: relative; width: 116px; height: 74px; border-radius: 12px; background: #1f2421; margin-bottom: 2px">
             <span class="abs" style="left: 34px; top: 12px; width: 48px; height: 48px; border-radius: 50%; background: #0d100e; box-shadow: inset 0 0 0 8px #3a423d, inset 12px -10px 0 8px #1c211e"></span>
             <span class="abs" style="left: 88px; top: 10px; width: 14px; height: 8px; border-radius: 2px; background: #3a423d"></span>
             <span class="abs" style="left: 12px; top: -9px; width: 26px; height: 11px; border-radius: 3px 3px 0 0; background: #2b322e"></span>
           </div>
-          <div class="flat" style="width: 140px; background: var(--clay)">In the Blink of an Eye</div>
-          <div style="width: 112px; height: 18px; border-radius: 2px; background: var(--ink)"></div>
+          <div class="flat" style="width: 150px; background: var(--clay)">In the Blink of an Eye</div>
+          <div style="width: 162px; height: 18px; border-radius: 2px; background: var(--ink)"></div>
         </div>
+        <!-- a record, Lego flowers, a toy duck -->
+        <!-- records, filled in from VINYLS in desk.js -->
+        <div class="vinyls" id="vinyls"></div>
+        <!-- favorite Tiny Desk concerts, filled in from TINY_DESKS in desk.js -->
+        <div class="tapes" id="tapes"></div>
+        <div class="lego" aria-hidden="true"><i style="--c: var(--clay); --h: 62px; --r: -14deg"></i><i style="--c: var(--butter); --h: 80px; --r: 2deg"></i><i style="--c: #eab0a6; --h: 56px; --r: 16deg"></i><b></b></div>
       </div>
-      <div class="abs" style="left: 372px; top: 170px; width: 712px; height: 16px; border-radius: 3px; background: #e2cfb4; box-shadow: 0 1px 0 #f3e6d2 inset, 0 26px 30px -14px rgba(110,80,50,.45)"></div>
-      <div class="abs" aria-hidden="true" style="left: 430px; top: 186px; width: 14px; height: 26px; background: #cdb999; border-radius: 0 0 4px 4px"></div>
-      <p class="abs hand shelf-note">My favorite books and films, lately</p>
-      <div class="abs" aria-hidden="true" style="left: 1020px; top: 186px; width: 14px; height: 26px; background: #cdb999; border-radius: 0 0 4px 4px"></div>
+      <p class="abs postit hand">Welcome to my tiny desk. Speaking of tiny desks, I'm a big fan of NPR Tiny Desks.</p>
+      <div class="abs" style="left: 298px; top: 170px; width: 860px; height: 16px; border-radius: 3px; background: #e2cfb4; box-shadow: 0 1px 0 #f3e6d2 inset, 0 26px 30px -14px rgba(110,80,50,.45)"></div>
+      <div class="abs" aria-hidden="true" style="left: 356px; top: 186px; width: 14px; height: 26px; background: #cdb999; border-radius: 0 0 4px 4px"></div>
+      <div class="abs" aria-hidden="true" style="left: 1094px; top: 186px; width: 14px; height: 26px; background: #cdb999; border-radius: 0 0 4px 4px"></div>
     </div>
 
     <!-- desk top, tilted away in perspective -->
@@ -153,25 +200,41 @@
         <div class="abs" style="left: 88px; top: 76px; width: 34px; height: 46px; border-radius: 0 22px 22px 0; border: 10px solid var(--paper); border-left: 0"></div>
       </div>
 
-      <!-- photo album on the table, a few stage prints slipping out from under it; leaves are built in desk.js -->
+      <!-- coffee, in a big red mug -->
+      <svg class="coffee" viewBox="0 0 150 170" aria-hidden="true">
+        <ellipse cx="62" cy="162" rx="58" ry="7" fill="rgba(90,65,40,.25)"/>
+        <path d="M44 34c-8-10 8-14 0-26M70 30c-8-10 8-14 0-26" fill="none" stroke="#fbf8f2" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        <path d="M104 72h14a24 24 0 0 1 0 48h-14" fill="none" stroke="#b83a2b" stroke-width="16"/>
+        <path d="M8 50h108v84a26 26 0 0 1-26 26H34a26 26 0 0 1-26-26z" fill="#d24b36"/>
+        <path d="M8 50h20v84a26 26 0 0 0 20 25h-14a26 26 0 0 1-26-26z" fill="#e2664f"/>
+        <rect x="8" y="92" width="108" height="22" fill="#f4e8d4"/>
+        <g fill="#d24b36"><circle cx="26" cy="103" r="4"/><circle cx="48" cy="103" r="4"/><circle cx="70" cy="103" r="4"/><circle cx="92" cy="103" r="4"/></g>
+        <path d="M96 50h20v84a26 26 0 0 1-22 26z" fill="rgba(0,0,0,.1)"/>
+        <ellipse cx="62" cy="50" rx="54" ry="10" fill="#b83a2b"/>
+        <ellipse cx="62" cy="51" rx="46" ry="7" fill="#4a2c1e"/>
+        <ellipse cx="50" cy="50" rx="12" ry="2" fill="#7a4a33"/>
+      </svg>
+      <!-- two photo albums on the table, events under performance & art; their leaves are built in desk.js -->
       <div class="album-scrim"></div>
-      <div class="obj album" id="album" data-go="album" role="button" tabindex="0" aria-label="Photo album">
+      <div class="obj album" data-album="events" data-label="Events" data-go="events" role="button" tabindex="0" aria-label="Event photography album"
+        style="left: 128px; top: 576px; --ox: 592px; --cover: #c97b5a; --base: #a8644a; --edge: #8d523b">
+        <div class="base"></div><div class="leaves"></div>
+      </div>
+      <div class="obj album" data-album="photos" data-label="Photography" data-go="photos" role="button" tabindex="0" aria-label="Performance and art album"
+        style="left: 96px; top: 606px; --ox: 624px; --cover: #6d8a6a; --base: #4f6650; --edge: #3e523f">
         <img class="loose" src="desk/album/s2.jpg" alt="" style="left: 120px; top: -26px; transform: rotate(9deg)">
         <img class="loose" src="desk/album/s1.jpg" alt="" style="left: 150px; top: 58px; transform: rotate(-6deg)">
-        <div class="base"></div>
-        <div class="leaves" id="leaves"></div>
+        <div class="base"></div><div class="leaves"></div>
       </div>
     </div>
   </div>
 
   <!-- films -->
   <div class="ov films scrim"></div>
-  <section class="ov films frame" aria-label="Films">
-    <img id="still" src="desk/films/f2.jpg" alt="" class="pic">
-    <iframe title="Film" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-    <div class="cap"><h2 id="film-title">The Commute</h2><button id="watch" class="watch">▶&nbsp;&nbsp;Play</button></div>
+  <section class="ov films sheet" aria-label="Films">
+    <h2>Films</h2>
+    <div class="list" id="film-list"></div>
   </section>
-  <div class="ov films strip" id="strip"></div>
 
 
 </main>
