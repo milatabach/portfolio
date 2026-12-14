@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..500&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="desk/desk.css">
 <script defer src="desk/desk.js"></script>
 </head>
@@ -128,7 +128,7 @@
     <div class="lay shelf">
       <div class="books" data-go="shelf" aria-label="Shelf">
         <a class="folder" href="Mila_cv.pdf" data-cv aria-label="Resume"><span class="paper"></span><span class="front"><span class="hand">Resume</span></span></a>
-        <div class="duck" aria-hidden="true"><i></i></div>
+        <div class="duck" role="button" tabindex="0" aria-label="Play duck snake"><i></i></div>
         <!-- favorite books and films, filled in from FAVORITES in desk.js -->
         <div class="spines" id="spines" aria-label="Favorite books and films"></div>
         <div aria-hidden="true" style="margin-left: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px">
@@ -140,9 +140,6 @@
           <div class="flat" style="width: 150px; background: var(--clay)">In the Blink of an Eye</div>
           <div style="width: 162px; height: 18px; border-radius: 2px; background: var(--ink)"></div>
         </div>
-        <!-- a record, Lego flowers, a toy duck -->
-        <!-- records, filled in from VINYLS in desk.js -->
-        <div class="vinyls" id="vinyls"></div>
         <!-- favorite Tiny Desk concerts, filled in from TINY_DESKS in desk.js -->
         <div class="tapes" id="tapes"></div>
         <div class="lego" aria-hidden="true"><i style="--c: var(--clay); --h: 62px; --r: -14deg"></i><i style="--c: var(--butter); --h: 80px; --r: 2deg"></i><i style="--c: #eab0a6; --h: 56px; --r: 16deg"></i><b></b></div>
@@ -216,6 +213,20 @@
       </svg>
       <!-- two photo albums on the table, events under performance & art; their leaves are built in desk.js -->
       <div class="album-scrim"></div>
+      <!-- a black notebook and a Muji pen: leave a note, sent by email -->
+      <form class="obj notepad" data-go="note" aria-label="Leave me a note" style="left: 1030px; top: 652px">
+        <div class="cover"></div>
+        <div class="page l">
+          <textarea name="message" placeholder="Leave me a note" required maxlength="1000"></textarea>
+        </div>
+        <div class="page r">
+          <input name="name" placeholder="Your name" required maxlength="80" autocomplete="name">
+          <input name="email" type="email" placeholder="Your email" required maxlength="120" autocomplete="email">
+          <div class="send"><span class="status" aria-live="polite"></span><button>Send</button></div>
+        </div>
+        <input name="_honey" class="honey" tabindex="-1" autocomplete="off">
+        <div class="pen" aria-hidden="true"><i></i><b></b></div>
+      </form>
       <div class="obj album" data-album="events" data-label="Events" data-go="events" role="button" tabindex="0" aria-label="Event photography album"
         style="left: 128px; top: 576px; --ox: 592px; --cover: #c97b5a; --base: #a8644a; --edge: #8d523b">
         <div class="base"></div><div class="leaves"></div>
@@ -240,6 +251,11 @@
 </main>
 
 <!-- the resume opens here, on the page; download from the bar -->
+<dialog id="duckgame" aria-label="Duck snake">
+  <button class="gx" aria-label="Close">×</button>
+  <canvas width="400" height="400" tabindex="-1" autofocus></canvas>
+  <p></p>
+</dialog>
 <dialog id="cv" aria-label="Resume">
   <div class="cvbar"><a class="dl" href="Mila_cv.pdf" download aria-label="Download resume">↓</a><button id="cvx" aria-label="Close">×</button></div>
   <div class="cvpage"><img src="desk/cv.jpg" alt="Resume of Mila Lin Tabach" loading="lazy"></div>

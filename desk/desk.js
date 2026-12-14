@@ -1,6 +1,7 @@
 const W = 1440, H = 900;
 const stage = document.getElementById('stage');
 const cam = document.getElementById('cam');
+const notepad = document.querySelector('.notepad');
 
 // Camera framing for each view, in stage pixels. "pan" is the pull-back
 // used when moving between two zoomed-in views.
@@ -12,6 +13,7 @@ const CAM = {
   photos: 'translate(470px, -1477px) scale(2.6)',
   events: 'translate(387px, -1399px) scale(2.6)',
   shelf: 'translate(-809px, 177px) scale(2.1)',
+  note: 'translate(-4830px, -3330px) scale(5)',
   pan: 'translate(-180px, 60px) scale(1.15)',
 };
 const FILMS = [
@@ -34,25 +36,25 @@ const M = {
 const PROJECTS = [
   { n: 'Phoebe', c: '#f2d9a8', img: 'phoebe', r: 1.6, url: 'https://phoebe.work',
     d: 'The AI teammate that keeps home care agencies running 24/7: it answers calls and texts and fills open shifts in minutes. I build the product.',
-    f: [['75%', 'of open shifts filled in under 15 minutes'], ['24/7', 'calls, texts and outreach, handled']] },
+    f: 'It fills 75% of open shifts in under 15 minutes and handles calls, texts and outreach 24/7.' },
   { n: 'Social Journaling', c: '#a8b8a0', m: 'clover', url: 'https://designtoolslab.org/',
     d: 'A collaborative journaling tool built on the tldraw canvas, from six months of design research at the Barnard Design Tools Lab. Paper forthcoming.',
-    f: [['6', 'design principles, from research and interviews'], ['React', 'prototype, tested with users']] },
+    f: 'Six design principles came out of research and interviews, then a React prototype tested with users.' },
   { n: 'Sign Language ML', c: '#9bb0c1', img: 'sign', r: 1,
     d: 'A convolutional network that reads hand signs from live video, frame by frame.',
-    f: [['90%+', 'test accuracy'], ['Live', 'video, classified frame by frame']] },
+    f: 'It reaches over 90% test accuracy.' },
   { n: 'Laugh Meter', c: '#e8c872', m: 'wave', url: 'https://github.com/milatabach/laughing_metter',
     d: 'Upload a set and see when the audience laughed, and how hard: objective data for comedians on which jokes landed.',
-    f: [['Librosa', 'audio energy → laughter intensity'], ['Timed', 'moment-by-moment results']] },
+    f: 'Librosa turns audio energy into laughter intensity, with results moment by moment.' },
   { n: 'How to Use a Camera', c: '#c97b5a', img: 'camera', r: 16 / 9, url: 'https://stacy-the-sassy.onrender.com/camera/back',
     d: 'A beginner-friendly course on aperture, ISO and shutter speed, with interactive lessons, quizzes and a guide named Stacey the Sassy.',
-    f: [['Quizzes', 'after every lesson'], ['Live', 'deployed on Render']] },
+    f: 'Quizzes after every lesson, deployed live on Render.' },
   { n: 'Billboard 100', c: '#5a675f', img: 'billboard', r: 1.76, url: 'https://github.com/milatabach/BigDataBillboard',
     d: 'Seventy-six years of Hot 100 songs: who dominated, what the lyrics were about and how their mood tracked the economy.',
-    f: [['1946–2022', 'of Hot 100 charts'], ['VADER', 'lyric sentiment against U.S. GDP']] },
+    f: 'Hot 100 charts from 1946 to 2022, with VADER lyric sentiment set against U.S. GDP.' },
   { n: 'Worldbuilder', c: '#6d8a6a', img: 'worldbuilder', v: 'worldbuilder', r: 2, url: 'https://worldbuilder.under-construction-forever.com/',
     d: 'A collaborative storytelling world made with Columbia MFA students. I led the UI team and built the WebGL “Mystic Voice”.',
-    f: [['UI lead', 'with Columbia MFA students'], ['WebGL', 'the Mystic Voice']] },
+    f: 'I led the UI with Columbia MFA students and built the Mystic Voice in WebGL.' },
   { n: 'Creative Embedded Systems', c: '#eab0a6', img: 'binary',
     d: 'Two projects I did for a class called Creative Embedded Systems.',
     parts: [
@@ -61,7 +63,7 @@ const PROJECTS = [
         d: 'A generative love story on a tiny screen: two figures meet, made in Processing.' },
     ] },
 ];
-const HASH = { code: '#work', films: '#films', me: '#me', photos: '#photos', events: '#events', shelf: '#shelf' };
+const HASH = { code: '#work', films: '#films', me: '#me', photos: '#photos', events: '#events', shelf: '#shelf', note: '#note' };
 
 let view = 'desk';
 let timer;
@@ -78,6 +80,8 @@ function show(v) {
     if (k === v) opening = setTimeout(() => a.leaf || a.turn(1), 900);
     else a.turn(-a.leaf);
   });
+  notepad.classList.toggle('active', v === 'note');
+  if (v === 'note') setTimeout(() => notepad.message.focus({ preventScroll: true }), 1000);
   playVideos();
 }
 
@@ -143,7 +147,7 @@ pages.innerHTML = PROJECTS.map((p) => p.parts
     <div class="copy"><h3>${q.n}</h3><p class="desc">${q.d}</p>${link(q.url)}</div></div>`).join('')}</article>`
   : `<article>${media(p)}
   <div class="copy"><h3>${p.n}</h3><p class="desc">${p.d}</p>
-  <dl>${p.f.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${link(p.url)}</div></article>`).join('');
+  <p class="desc">${p.f}</p>${link(p.url)}</div></article>`).join('');
 
 // ▦ shows every tab at once.
 document.getElementById('grid').innerHTML = PROJECTS.map((p, i) => `<button data-tab="${i}">
@@ -186,7 +190,7 @@ setTab(0);
 setInterval(() => { if (view === 'desk') toTab((tab + 1) % PROJECTS.length); }, 9000);
 
 // In a view, a click outside what you zoomed into goes back to the desk.
-const FOCUS = { code: '.monitor', films: '.sheet', me: '.about .sheet, .about .pol', photos: '.album.active', events: '.album.active', shelf: '.books, .postit' };
+const FOCUS = { code: '.monitor', films: '.sheet', me: '.about .sheet, .about .pol', photos: '.album.active', events: '.album.active', shelf: '.books, .postit', note: '.notepad' };
 document.addEventListener('click', (e) => {
   if (view === 'desk' || view === 'pan' || e.target.closest(`${FOCUS[view]}, dialog`)) return;
   go('desk');
@@ -205,7 +209,7 @@ document.getElementById('pol').onclick = () => view === 'me' && about.classList.
 document.getElementById('flip').onclick = () => about.classList.remove('open');
 
 document.addEventListener('keydown', (e) => {
-  if (cv.open) return;
+  if (cv.open || game.open) return;
   if (albums[view] && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return albums[view].turn(e.key === 'ArrowRight' ? 1 : -1);
   const zoom = document.getElementById('zoom');
   if (e.key === 'Escape' && zoom.classList.contains('on')) zoom.classList.remove('on');
@@ -222,22 +226,19 @@ fit();
 // Favorite books and films on the shelf. Titles to come; a spine shows its title when it has one.
 const FAVORITES = [
   ['book', 'A Cabeça do Santo'], ['film', 'Hamnet'], ['book', 'Her Body and Other Parties'], ['film', 'Real Women Have Curves'],
-  ['film', 'Poor Things'], ['book', ''], ['film', 'The Lobster'], ['film', 'Aquarius'],
+  ['film', 'Poor Things'], ['book', ''], ['film', 'The Lobster'], ['film', 'Aquarius'], ['film', 'Lovers on the Bridge'],
 ].map(([k, t]) => ({ k, t }));
 const HUES = ['#a8b8a0', '#e8c872', '#c97b5a', '#9cb3c9', '#e3d5c0', '#d99c7a', '#6d8a6a', '#eab0a6'];
 document.getElementById('spines').innerHTML = FAVORITES.map(({ k, t }, i) => k === 'film'
   ? `<div class="book film" style="width:${t.length > 14 ? 24 : 17}px;height:130px;--band:${HUES[(i + 3) % HUES.length]}"><span>${t}</span></div>`
   : `<div class="book" style="width:${t ? (t.length > 18 ? 30 : 24) : 18 + (i * 7) % 12}px;height:${t ? 134 : 100 + (i * 13) % 32}px;background:${HUES[i % HUES.length]}"><span>${t}</span></div>`).join('');
 
-// Records on the shelf, each in its sleeve: t is the album (shown on hover), a the sleeve color, b the record label color.
-const VINYLS = [
-  { t: '', a: '#e8c872', b: '#c97b5a' },
+// Favorite Tiny Desk concerts, as a stack of cassettes; each one opens its concert on YouTube.
+const TINY_DESKS = [
+  ['Mac Miller', 'QrR_gm6RqCo'], ['Olivia Dean', '5-UCY71UzSM'], ['Doechii', '-91vymvIH0c'],
+  ['Mac Ayres', 'KFb_rXmh4hA'], ['Isaiah Rashad', 'kVzaq0RRYPQ'],
 ];
-document.getElementById('vinyls').innerHTML = VINYLS.map(({ t, a, b }) => `<div class="vinyl" style="--a:${a};--b:${b}"${t ? ` title="${t}"` : ''}><i></i></div>`).join('');
-
-// Favorite Tiny Desk concerts, as a stack of cassettes; each one finds its concert on YouTube.
-const TINY_DESKS = ['Mac Miller', 'Olivia Dean', 'Doechii', 'Mac Ayres', 'Isaiah Rashad'];
-document.getElementById('tapes').innerHTML = TINY_DESKS.map((t, i) => `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(`${t} NPR Tiny Desk`)}" target="_blank" rel="noopener" title="${t} · Tiny Desk" style="--c:${HUES[(i * 3 + 2) % HUES.length]}"><span>${t}</span></a>`).join('');
+document.getElementById('tapes').innerHTML = TINY_DESKS.map(([t, id], i) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" title="${t} · Tiny Desk" style="--c:${HUES[(i * 3 + 2) % HUES.length]}"><span>${t}</span></a>`).join('');
 
 // The resume opens in a panel on the page, with a download button.
 const cv = document.getElementById('cv');
@@ -307,3 +308,80 @@ addEventListener('wheel', (e) => {
 }, { passive: true });
 
 show(Object.keys(HASH).find((k) => HASH[k] === location.hash) || 'desk');
+
+// Duck snake: click the duck. She swims around the pond eating pão de queijo; each one adds a duckling behind her.
+const game = document.getElementById('duckgame');
+const ctx = game.querySelector('canvas').getContext('2d');
+const N = 20, S = 20;
+let snake, dir, next, food, loop, over;
+const say = (t) => game.querySelector('p').textContent = t;
+const kids = () => `${snake.length - 1} duckling${snake.length === 2 ? '' : 's'}`;
+function place() {
+  do food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) };
+  while (snake.some((p) => p.x === food.x && p.y === food.y));
+}
+function draw() {
+  ctx.fillStyle = '#cfe3ee'; ctx.fillRect(0, 0, 400, 400);
+  const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x * S + S / 2, y * S + S / 2, r, 0, 7); ctx.fill(); };
+  dot(food.x, food.y, 7, '#e2ad55');
+  snake.slice(1).forEach((p) => dot(p.x, p.y, 6, '#f2cf55'));
+  const h = snake[0];
+  ctx.fillStyle = '#e58a4e'; ctx.fillRect(h.x * S + S / 2 + dir.x * 7 - 3, h.y * S + S / 2 + dir.y * 7 - 3, 6, 6);
+  dot(h.x, h.y, 9, '#f2cf55');
+  dot(h.x + dir.x * .15 - dir.y * .15, h.y + dir.y * .15 + dir.x * .15, 1.6, '#2f3a33');
+}
+function step() {
+  dir = next;
+  const h = { x: (snake[0].x + dir.x + N) % N, y: (snake[0].y + dir.y + N) % N };
+  if (snake.some((p) => p.x === h.x && p.y === h.y)) {
+    clearInterval(loop); over = true;
+    return say(`Quack! ${kids()}. Space or tap to swim again.`);
+  }
+  snake.unshift(h);
+  if (h.x === food.x && h.y === food.y) place(); else snake.pop();
+  say(kids());
+  draw();
+}
+function start() {
+  snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }]; dir = next = { x: 1, y: 0 }; over = false;
+  place(); draw(); say('1 duckling · arrows or swipe to steer');
+  clearInterval(loop); loop = setInterval(step, 130);
+}
+const steer = (x, y) => { if (x !== -dir.x || y !== -dir.y) next = { x, y }; };
+const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+document.addEventListener('keydown', (e) => {
+  if (!game.open) return;
+  if (KEYS[e.key]) { e.preventDefault(); steer(...KEYS[e.key]); }
+  if (e.key === ' ' && over) { e.preventDefault(); start(); }
+});
+let touch;
+game.querySelector('canvas').addEventListener('pointerdown', (e) => touch = [e.clientX, e.clientY]);
+game.querySelector('canvas').addEventListener('pointerup', (e) => {
+  const dx = e.clientX - touch[0], dy = e.clientY - touch[1];
+  if (over) return start();
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) Math.abs(dx) > Math.abs(dy) ? steer(Math.sign(dx), 0) : steer(0, Math.sign(dy));
+});
+const duck = document.querySelector('.duck');
+const openGame = (e) => { e.stopPropagation(); game.showModal(); start(); };
+duck.addEventListener('click', openGame);
+duck.addEventListener('keydown', (e) => e.key === 'Enter' && openGame(e));
+game.querySelector('.gx').onclick = () => game.close();
+game.addEventListener('close', () => clearInterval(loop));
+
+// Note pad: the pen sends the note to Mila's inbox through FormSubmit, then the note peels off the pad.
+notepad.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (notepad.classList.contains('sending') || !notepad.message.value.trim()) return notepad.message.focus();
+  const status = notepad.querySelector('.status');
+  notepad.classList.add('sending'); status.textContent = 'Sending…';
+  try {
+    const r = await fetch('https://formsubmit.co/ajax/milatabach@gmail.com', {
+      method: 'POST', signal: AbortSignal.timeout(30000), headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ message: notepad.message.value, name: notepad.name.value, email: notepad.email.value, _honey: notepad._honey.value, _subject: 'A note from your tiny desk', _template: 'box', _captcha: 'false' }),
+    });
+    if (!r.ok) throw new Error(r.status);
+    notepad.classList.add('sent'); status.textContent = '';
+    setTimeout(() => { notepad.reset(); notepad.classList.remove('sent'); status.textContent = 'Sent. Thank you!'; }, 1100);
+  } catch { status.textContent = "Couldn't send. Try again?"; }
+  notepad.classList.remove('sending');
+});
