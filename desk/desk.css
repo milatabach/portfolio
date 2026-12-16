@@ -39,7 +39,8 @@ body { position: fixed; inset: 0; }
 
 /* shelf: drawn full size, shown at 80%, hung from the same spot on the wall */
 .shelf { transform: scale(.8); transform-origin: 728px 0; }
-.books { position: absolute; left: 298px; top: 30px; width: 860px; justify-content: center; height: 140px; display: flex; align-items: flex-end; gap: 3px; padding: 0 12px; }
+.books { position: absolute; left: 298px; top: 30px; width: 860px; justify-content: center; height: 140px; display: flex; align-items: flex-end; gap: 3px; padding: 0 12px; transition: transform .3s var(--ease); }
+[data-view="desk"] .books:hover { transform: translateY(-4px); }
 .spines { display: flex; align-items: flex-end; gap: 2px; margin: 0 4px; }
 .spines .book { color: var(--ink); }
 .spines .film { border-radius: 2px; background: #262b28; color: var(--cream); box-shadow: inset 0 14px 0 var(--band); }
@@ -72,15 +73,18 @@ body { position: fixed; inset: 0; }
   box-shadow: inset -4px 0 0 rgba(0, 0, 0, .07), inset 0 -10px 0 rgba(0, 0, 0, .05); transition: transform .45s var(--ease); }
 a.book, button.book { cursor: pointer; }
 a.book:hover, button.book:hover, .book:focus-visible { transform: translateY(-16px); color: var(--ink); }
-/* the resume: a manila folder between the books */
-.folder { position: relative; flex: none; width: 62px; height: 98px; margin: 0 6px; border-radius: 3px 6px 2px 2px; background: #cdb07c; text-decoration: none;
-  transform: rotate(-4deg); transform-origin: bottom center; transition: transform .45s var(--ease); }
-.folder::before { content: ""; position: absolute; left: 6px; top: -9px; width: 26px; height: 10px; border-radius: 4px 4px 0 0; background: #cdb07c; }
-.folder .paper { position: absolute; left: 6px; right: 6px; top: 2px; height: 50px; background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, .1); transition: transform .45s var(--ease); }
-.folder .front { position: absolute; inset: 14px 0 0; display: flex; align-items: center; justify-content: center; border-radius: 2px; background: #dcc08f; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .05); }
-.folder .hand { font-size: 12px; letter-spacing: .3px; }
-.folder:hover, .folder:focus-visible { transform: translateY(-10px) rotate(-4deg); }
-.folder:hover .paper, .folder:focus-visible .paper { transform: translateY(-14px); }
+/* the resume: a loose pile of copies lying on the shelf */
+.pile { position: relative; flex: none; width: 84px; height: 54px; margin: 0 8px; perspective: 260px; }
+.pile i { position: absolute; left: 6px; bottom: calc(var(--n) * 3px); width: 70px; height: 92px; background: var(--paper); transform-origin: 50% 100%;
+  transform: rotateX(60deg) rotate(var(--r)); box-shadow: 0 1px 0 #d8cfbf, 0 2px 3px rgba(0, 0, 0, .12); transition: transform .45s var(--ease); }
+.pile i:nth-child(1) { --n: 0; --r: 4deg; }
+.pile i:nth-child(2) { --n: 1; --r: -3deg; }
+.pile i:nth-child(3) { --n: 2; --r: 6deg; }
+.pile i:nth-child(4) { --n: 3; --r: -1deg; }
+.pile i:nth-child(5) { --n: 4; --r: 2deg; display: flex; justify-content: center; padding-top: 12px;
+  background: linear-gradient(#cfc6b6 0 0) 50% 34px / 46px 2px no-repeat, repeating-linear-gradient(#0000 0 6px, #e2dacb 6px 8px) 50% 44px / 50px 40px no-repeat, var(--paper); }
+.pile b { font-size: 14px; font-weight: 400; color: var(--ink); }
+.pile:hover i:last-child, .pile:focus-visible i:last-child { transform: translateY(-10px) rotateX(50deg) rotate(-4deg); }
 .book span { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 10px/1 Calibri, Carlito, sans-serif; letter-spacing: 2px; padding: 12px 0; }
 
 /* overlays: hidden until their view, then fade in after the camera lands */
@@ -212,7 +216,38 @@ button.media:hover { transform: translateY(-4px) scale(1.01); }
 .cvbar { display: flex; justify-content: flex-end; gap: 4px; padding: 10px 14px; }
 #cvx, .dl { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; cursor: pointer; font-size: 22px; text-decoration: none; color: var(--ink); }
 #cvx:hover, .dl:hover { background: rgba(0, 0, 0, .06); color: var(--ink); }
-.cvpage { flex: 1; overflow: auto; padding: 0 22px 22px; }
+.cvpage { overflow: auto; padding: 0 22px 22px; }
+/* the path: a dotted line with one stop per job; the page replaces it on "See full resume" */
+#cv:not(.page) .dl { display: none; }
+.cvbar .seg { display: flex; margin-right: auto; padding: 3px; border-radius: 99px; background: var(--cream); }
+.seg button { padding: 7px 16px; border: 0; border-radius: 99px; background: none; font: 15px Calibri, Carlito, sans-serif; color: #6b665d; cursor: pointer; transition: background .2s, color .2s; }
+.seg button:hover { background: rgba(0, 0, 0, .06); color: var(--ink); }
+.seg button.on { background: var(--ink); color: var(--cream); }
+.cvview { flex: 1; overflow: hidden; touch-action: pan-y; }
+.cvtrack { display: flex; width: 200%; height: 100%; transition: transform .5s var(--ease); }
+#cv.page .cvtrack { transform: translateX(-50%); }
+.trip, .cvpage { position: relative; width: 50%; height: 100%; box-sizing: border-box; }
+.trip { overflow: hidden; }
+.trip svg { display: block; width: 100%; height: calc(100% - 64px); overflow: visible; }
+.trip:focus { outline: none; }
+.stop { cursor: pointer; } .stop > g { transition: transform .25s var(--ease), filter .25s; }
+.stop:hover > g { transform: translateY(-4px) scale(1.06); filter: drop-shadow(0 3px 3px rgba(60, 45, 30, .25)); }
+.stop { transform-box: fill-box; } .stop > g { transform-box: fill-box; transform-origin: 50% 100%; }
+/* what I say: a speech bubble beside my head */
+.bubble { position: absolute; left: 0; top: 0; width: 290px; padding: 11px 13px; border-radius: 14px; background: #fff; box-shadow: 0 6px 20px rgba(60, 45, 30, .14); font-size: 15px; line-height: 1.4; box-sizing: border-box; }
+.bubble::before { content: ""; position: absolute; top: 22px; left: -7px; border: 7px solid transparent; border-left: 0; border-right-color: #fff; }
+.bubble.flip::before { left: auto; right: -7px; border: 7px solid transparent; border-right: 0; border-left-color: #fff; }
+#say { white-space: pre-line; }
+#say a { color: inherit; text-decoration-color: #a8b8a0; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+#say a:hover { text-decoration-color: currentColor; }
+@keyframes pop { from { transform: scale(.2); opacity: 0; } }
+.tripnav { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 0 22px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.tripnav button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: 17px; cursor: pointer; transition: background .2s, transform .2s; }
+.tripnav button:not(:disabled):hover { background: #46554b; transform: scale(1.08); }
+.tripnav button:disabled { opacity: .25; cursor: default; }
+#tdots { display: flex; gap: 5px; } #tdots i { width: 6px; height: 6px; border-radius: 50%; background: #d8cdb9; } #tdots i.on { background: var(--ink); }
+/* small screens: the bubble sits above the arrows instead of beside my head */
+@media (max-width: 640px) { .bubble { position: sticky; z-index: 1; bottom: 84px; width: auto; margin: 0 16px -1px; transform: none !important; } .bubble::before { display: none; } }
 .cvpage img { display: block; width: 100%; border-radius: 4px; box-shadow: 0 2px 10px rgba(60, 45, 30, .15); }
 
 /* a black bass hung high, mostly past the top-left corner */
@@ -261,7 +296,8 @@ button.media:hover { transform: translateY(-4px) scale(1.01); }
 [data-album="events"] .leaf > .cover { align-items: flex-start; justify-content: flex-start; padding: 8px 28px; }
 
 /* duck snake: the duck leads her ducklings around a pond */
-.duck { cursor: pointer; }
+.duck { cursor: pointer; transition: transform .25s var(--ease); }
+.duck:hover, .duck:focus-visible { transform: translateY(-3px) rotate(-8deg); }
 #duckgame { padding: 22px 22px 14px; border: 0; border-radius: 16px; background: var(--cream); box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .4); text-align: center; }
 #duckgame[open] { animation: rise .45s var(--ease); }
 #duckgame::backdrop { background: rgba(47, 58, 51, .35); backdrop-filter: blur(4px); }
@@ -271,6 +307,7 @@ button.media:hover { transform: translateY(-4px) scale(1.01); }
 
 /* note pad: lies on the table like the albums; zoomed in, it faces you and you write on it */
 .notepad { width: 140px; height: 92px; margin: 0; display: flex; padding: 3px; transform-origin: -310px 100%; transform: perspective(1000px) rotateX(44deg); transition: transform 1s cubic-bezier(.65, 0, .25, 1); }
+.notepad:not(.active):hover { transform: perspective(1000px) rotateX(38deg) translateY(-5px); transition-duration: .3s; }
 .notepad.active { z-index: 3; transform: none; }
 .notepad .cover { position: absolute; inset: 0; border-radius: 4px; background: #1f2421; box-shadow: 0 10px 14px -6px rgba(40, 30, 20, .5); }
 .notepad .page { position: relative; flex: 1; display: flex; flex-direction: column; padding: 9px 8px 7px; background: #f8f4ec; transition: opacity .5s; }

@@ -240,14 +240,102 @@ const TINY_DESKS = [
 ];
 document.getElementById('tapes').innerHTML = TINY_DESKS.map(([t, id], i) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" title="${t} · Tiny Desk" style="--c:${HUES[(i * 3 + 2) % HUES.length]}"><span>${t}</span></a>`).join('');
 
-// The resume opens in a panel on the page, with a download button.
+// The resume opens in a panel on the page: first my path, a little me walking from stop to stop and
+// telling the story in a speech bubble; the resume itself is one switch (or swipe) away.
 const cv = document.getElementById('cv');
-document.querySelectorAll('[data-cv]').forEach((a) => a.onclick = (e) => {
-  e.preventDefault();
-  cv.showModal();
-});
-document.getElementById('cvx').onclick = () => cv.close();
-cv.onclick = (e) => e.target === cv && cv.close();
+{
+  const STOPS = [
+    { t: 'São Paulo', s: 'I was born and raised in beautiful São Paulo, Brazil.', art: `<g transform="translate(8 0)"><rect x="2" y="-46" width="12" height="46" fill="#7fb2d9"/><rect x="14" y="-34" width="9" height="34" fill="#a9c9e0"/><rect x="-60" y="-26" width="10" height="26" fill="#d6cfc2"/><rect x="-50" y="-20" width="8" height="20" fill="#e2dccf"/><path d="M-64 -4 Q-20 2 26 -4 L26 2 L-64 2Z" fill="#8fc3e6"/><path d="M-58 -12 Q-20 -18 18 -12" stroke="#b9b1a3" stroke-width="3" fill="none"/><g stroke="#c9c2b5" stroke-width=".7"><path d="M-20 -56 L-54 -11.6"/><path d="M-20 -53 L-46 -12.0"/><path d="M-20 -50 L-38 -12.3"/><path d="M-20 -47 L-30 -12.6"/><path d="M-20 -44 L14 -11.6"/><path d="M-20 -41 L6 -12.0"/><path d="M-20 -38 L-2 -12.3"/><path d="M-20 -35 L-10 -12.6"/></g><path d="M-27 -2 L-15 -64 M-13 -2 L-25 -64" stroke="#a39a8b" stroke-width="3.2" stroke-linecap="round"/></g>` },
+    { t: 'Barnard & Columbia', s: 'Then I moved to New York to study computer science and film at Barnard College, Columbia University.', art: `<g transform="translate(-58 0)"><path d="M-22 -34 a22 13 0 0 1 44 0z" fill="#d9d6cf"/><rect x="-26" y="-34" width="52" height="5" fill="#cfcbc2"/>
+              <path d="M-22 -29 v26 M-14 -29 v26 M-6 -29 v26 M2 -29 v26 M10 -29 v26 M18 -29 v26" stroke="#e5e2dc" stroke-width="5"/><path d="M-30 -3 h60 v3 h-60z" fill="#cfcbc2"/></g>
+            <path d="M-34 0 V-50 M30 0 V-50" stroke="#1d1d1d" stroke-width="5"/>
+            <path d="M-31 -50 C-26 -62 -12 -60 -6 -66 Q-2 -70 -2 -74 M27 -50 C22 -62 8 -60 2 -66 Q-2 -70 -2 -74" fill="none" stroke="#1d1d1d" stroke-width="2.2"/>
+            <path d="M-31 -50 H27" stroke="#1d1d1d" stroke-width="3"/><path d="M-28 -47 H24" stroke="#c9a24a" stroke-width="3"/>
+            <path d="M-8 -64 h12 v8 q-6 5 -12 0z" fill="#2f5aa8"/><circle cx="-2" cy="-60" r="2" fill="#fbf8f2"/>
+            <path d="M-28 0 V-44 M-22 0 V-44 M-16 0 V-44 M18 0 V-44 M24 0 V-44" stroke="#1d1d1d" stroke-width="1.4"/>
+            <path d="M-14 -10 h24 v10 h-24z" fill="#b5654a" opacity=".6"/>` },
+    { t: 'Women Make Movies & Arts Ignite', s: 'During my time at school, I got to work with creative organizations like Women Make Movies and Arts Ignite.', art: `<g transform="translate(-34 0)"><circle cx="-18" cy="-24" r="22" fill="#2f3a33"/><circle cx="-18" cy="-24" r="4" fill="#fbf8f2"/><circle cx="-18" cy="-37" r="5" fill="#fbf8f2"/><circle cx="-18" cy="-11" r="5" fill="#fbf8f2"/>
+            <circle cx="-31" cy="-24" r="5" fill="#fbf8f2"/><circle cx="-5" cy="-24" r="5" fill="#fbf8f2"/></g><g transform="translate(16 0)"><path d="M-30 0 L-18 -54 M-6 0 L-18 -54 M-18 -54 v54" stroke="#b08a5e" stroke-width="3"/><rect x="-36" y="-50" width="36" height="28" fill="#fbf8f2" stroke="#e5dccb" stroke-width="2"/>
+            <circle cx="-26" cy="-38" r="5" fill="#e8c66e"/><path d="M-34 -26 q8 -10 16 -2 q6 -8 14 0" stroke="#c2603f" stroke-width="3" fill="none"/></g>` },
+    { t: 'EY & Cohen & Steers', s: 'I’ve also had the opportunity to practice my technical skills. I worked as a tech consultant summer intern at EY and a software engineer intern at Cohen & Steers.', art: `<g transform="translate(-52 0) scale(.85)"><path d="M-38 -40 L6 -50 L6 -44z" fill="#ffe600"/><text x="-38" y="-6" style="font: 800 38px Arial, sans-serif; fill:#2e2e38; text-anchor:start; letter-spacing:-2px">EY</text></g><g transform="translate(10 0)"><path d="M-44 -30 L-18 -46 L8 -30Z" fill="#0b2d5b"/><rect x="-42" y="-30" width="48" height="4" fill="#0b2d5b"/><path d="M-37 -26 v20 M-27 -26 v20 M-17 -26 v20 M-7 -26 v20 M3 -26 v20" stroke="#0b2d5b" stroke-width="4"/><rect x="-44" y="-6" width="52" height="3" fill="#0b2d5b"/><rect x="-46" y="-3" width="56" height="3" fill="#0b2d5b"/><circle cx="-18" cy="-36" r="2.5" fill="#fbf8f2"/></g>` },
+    { t: 'Design Tools Lab & Whitney Museum', s: 'And I was able to merge my creative and technical interests in two experiences:\n1. As a research assistant at the Design Tools Lab, where we developed a social journaling tool.\n2. As a software engineer at the Whitney Museum, working with other departments to build internal tools that make the museum run better.', link: ['Design Tools Lab', 'https://designtoolslab.org/'], art: `<g transform="translate(-48 0)"><rect x="-36" y="-38" width="42" height="34" rx="3" fill="#e8c66e"/><rect x="-32" y="-34" width="34" height="26" fill="#fbf8f2"/>
+            <path d="M-27 -24 q7 -8 13 0 t12 0" stroke="#c2603f" stroke-width="2" fill="none"/></g><path d="M-40 0 V-22 H-30 V-34 H-16 V-46 H4 V0 Z" fill="#b9bcbf"/><path d="M-36 -10 h36 M-28 -24 h28 M-14 -38 h14" stroke="#8d9094" stroke-width="2"/>` },
+    { t: 'Phoebe', s: 'Now I’m a deployed engineer at Phoebe, an AI teammate for home care. I love talking with clients and hearing right away how my features help them.', art: `<image href="desk/phoebe.svg" x="-76" y="-26" width="83" height="16"/>` },
+    { t: 'What’s next', s: 'My dream is to keep bringing my creative and technical sides together.', art: `<circle cx="-18" cy="-30" r="28" fill="#f2d9a8" opacity=".45"/><rect x="-32" y="-52" width="28" height="52" rx="14" fill="#fbf8f2" stroke="#c9a77a" stroke-width="3"/><path d="M-30 -2 L-14 -10 V-46 L-30 -38z" fill="#e8c66e"/><path d="M-6 -62 q1 6 7 7 q-6 1 -7 7 q-1 -6 -7 -7 q6 -1 7 -7z" fill="#e8c66e"/>` },
+  ];
+  const trip = cv.querySelector('.trip'), tsvg = trip.querySelector('svg'), trail = document.getElementById('trail');
+  const me = document.getElementById('me'), hop = document.getElementById('hop'), bubble = trip.querySelector('.bubble');
+  const say = document.getElementById('say'), tdots = document.getElementById('tdots');
+  const tnext = document.getElementById('tnext'), tback = document.getElementById('tback');
+  // a map that fits the screen: wide on a laptop, tall on a phone; each stop's [x, y]
+  const MAPS = {
+    wide: [900, 740, [[150, 170], [400, 230], [200, 420], [430, 610], [620, 380], [760, 160], [760, 620]]],
+    tall: [400, 800, [[150, 130], [260, 200], [150, 270], [260, 340], [150, 410], [260, 480], [150, 550]]],
+  };
+  const narrow = matchMedia('(max-width: 640px)');
+  let W, P, at, stop = 0, pos = 0, raf;
+  // a smooth trail through every stop (Catmull-Rom), with the landmarks on the outer side of where I stand
+  const draw = () => {
+    const [w, h, xy] = MAPS[narrow.matches ? 'tall' : 'wide'];
+    W = w; P = xy;
+    tsvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    trail.setAttribute('d', P.slice(1).reduce((d, p2, i) => { const p0 = P[i - 1] || P[i], p1 = P[i], p3 = P[i + 2] || p2;
+      return d + ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`; }, `M${P[0]}`));
+    const TL = trail.getTotalLength();
+    at = P.map(([x, y]) => { let best = 0, e = 1e9; for (let s = 0; s <= TL; s += 1) { const p = trail.getPointAtLength(s), q = (p.x - x) ** 2 + (p.y - y) ** 2; if (q < e) { e = q; best = s; } } return best; });
+    document.getElementById('stops').innerHTML = STOPS.map((s, i) => `<g class="stop" data-i="${i}" transform="translate(${P[i][0] + (P[i][0] > W / 2 ? 100 : -44)} ${P[i][1] + 6})"><title>${s.t}</title><g>${s.art}</g></g>`).join('');
+    pos = at[stop];
+  };
+  draw();
+  narrow.onchange = () => { cancelAnimationFrame(raf); draw(); place(pos); arrive(); };
+  tdots.innerHTML = STOPS.map(() => '<i></i>').join('');
+  // the bubble rides beside my head, on the side away from the edge
+  const place = (s, sway = 0) => {
+    const p = trail.getPointAtLength(s);
+    me.setAttribute('transform', `translate(${p.x} ${p.y}) scale(.95)`);
+    hop.setAttribute('transform', `translate(0 ${-Math.abs(Math.sin(sway)) * 5}) rotate(${Math.sin(sway) * 5.6})`);
+    const m = tsvg.getScreenCTM(), box = trip.getBoundingClientRect(); if (!m) return;
+    const hx = m.a * p.x + m.e - box.left, hy = m.d * (p.y - 125) + m.f - box.top + trip.scrollTop, flip = p.x > W / 2;
+    bubble.classList.toggle('flip', flip);
+    bubble.style.transform = `translate(${flip ? hx - 46 - 290 : hx + 46}px, ${hy + 8}px)`;
+  };
+  const arrive = () => {
+    const { s, link } = STOPS[stop];
+    say.innerHTML = link ? s.replace(link[0], `<a href="${link[1]}" target="_blank" rel="noopener">${link[0]}</a>`) : s;
+    [...tdots.children].forEach((d, i) => d.classList.toggle('on', i === stop));
+    tback.disabled = stop === 0; tnext.disabled = stop === STOPS.length - 1;
+  };
+  // walk there: ease in and out, rock side to side, and type the words out on the way
+  const walk = (i) => {
+    if (i < 0 || i >= STOPS.length || i === stop) return;
+    cancelAnimationFrame(raf);
+    const from = pos, to = at[i], t0 = performance.now(), dur = 500 + Math.abs(to - from) * 2.6, line = STOPS[i].s;
+    stop = i;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = k < .15 ? k * k / .3 : k > .85 ? 1 - (1 - k) ** 2 / .3 : (k - .075) / .85;
+      pos = from + (to - from) * e; place(pos, k < 1 ? (pos - from) / 9 : 0);
+      say.textContent = line.slice(0, Math.ceil(line.length * Math.min(1, k / .85)));
+      if (k < 1) raf = requestAnimationFrame(step); else arrive(); };
+    raf = requestAnimationFrame(step);
+  };
+  document.getElementById('stops').onclick = (e) => { const g = e.target.closest('.stop'); if (g) walk(+g.dataset.i); };
+  tnext.onclick = () => walk(stop + 1); tback.onclick = () => walk(stop - 1);
+  const tpath = document.getElementById('tpath'), tcv = document.getElementById('tcv');
+  const showCv = (on) => { cv.classList.toggle('page', on); tcv.classList.toggle('on', on); tpath.classList.toggle('on', !on); };
+  tpath.onclick = () => showCv(false); tcv.onclick = () => showCv(true);
+  let sx = null; const cvview = cv.querySelector('.cvview');
+  cvview.addEventListener('pointerdown', (e) => sx = e.clientX);
+  cvview.addEventListener('pointerup', (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 60) showCv(e.clientX < sx); sx = null; });
+  cv.addEventListener('keydown', (e) => !cv.classList.contains('page') && (e.key === 'ArrowRight' ? walk(stop + 1) : e.key === 'ArrowLeft' && walk(stop - 1)));
+  addEventListener('resize', () => cv.open && place(pos));
+  document.querySelectorAll('[data-cv]').forEach((a) => a.onclick = (e) => {
+    e.preventDefault();
+    showCv(false);
+    cv.showModal();
+    place(pos); arrive();
+  });
+  document.getElementById('cvx').onclick = () => cv.close();
+  cv.onclick = (e) => { if (e.target === cv) cv.close(); };
+}
 
 
 // Photo albums: the cover, then one big photo per page, or upright photos side by side (a list).
